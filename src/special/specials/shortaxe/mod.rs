@@ -30,7 +30,7 @@ unsafe extern "C" fn ike_shortaxe_fly_main_loop(weapon: &mut L2CWeaponCommon) ->
     WorkModule::dec_int(weapon.module_accessor, *WEAPON_INSTANCE_WORK_ID_INT_LIFE);
     let life = WorkModule::get_int(weapon.module_accessor, *WEAPON_INSTANCE_WORK_ID_INT_LIFE);
     if life < 1 {
-        notify_event_msc_cmd!(weapon, Hash40::new_raw(0x199c462b5d));
+        notify_event_msc_cmd!(weapon, Hash40::new("wn_msc_cmd_self_wn_remove"));
     }
 
     let facing = PostureModule::lr(weapon.module_accessor);
