@@ -74,13 +74,13 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
 	param_config::disable_villager_pocket(*FIGHTER_KIND_IKE, marked_slots.clone(), *WEAPON_KIND_KOOPAJR_CANNONBALL);
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_accel_mul"), 0, 0.21));
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_accel_add"), 0, 0.105));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_accel_max"), 0, 1.103));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_speed_max"), 0, 1.103));
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("ground_brake"), 0, 0.102));
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("run_accel_mul"), 0, 0.165));
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("run_accel_add"), 0, 0.044));
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("run_speed_max"), 0, 1.605));
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("dash_speed"), 0, 2.03));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_inital_y"), 0, 17.875));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_initial_y"), 0, 17.875));
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_y"), 0, 32.5));
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("mini_jump_y"), 0, 17.0));
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_aerial_y"), 0, 32.5));
@@ -90,7 +90,7 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_f"), 0, 13.0));
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_b"), 0, 11.0));
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_hi"), 0, 10.0));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_down"), 0, 28.0));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_lw"), 0, 28.0));
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("weight"), 0, 82.0));
 	
     if lowest_color == -1 {
@@ -138,7 +138,7 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
 		is_plural_message: the_csk_collection_api::BoolType::Overwrite(false), 
 		is_plural_narration: the_csk_collection_api::BoolType::Overwrite(false), 
 		is_article: the_csk_collection_api::BoolType::Overwrite(false), 
-		unk_0x112b7bb52a: the_csk_collection_api::BoolType::Overwrite(false), 
+		has_multiple_face: the_csk_collection_api::BoolType::Overwrite(false), 
 		result_pf0: the_csk_collection_api::BoolType::Overwrite(true), 
 		result_pf1: the_csk_collection_api::BoolType::Overwrite(true), 
 		result_pf2: the_csk_collection_api::BoolType::Overwrite(true), 
