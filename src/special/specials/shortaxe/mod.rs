@@ -41,7 +41,7 @@ unsafe extern "C" fn ike_shortaxe_fly_main_loop(weapon: &mut L2CWeaponCommon) ->
     let deccel_x: f32 = if facing == 1.0 { -0.02 } else { 0.02 };
     let speed_max_y: f32 = 2.0;
     let accel_y: f32 = -0.04;
-    let status_frame = weapon.global_table[0xe].get_f32();
+    let status_frame = weapon.global_table[STATUS_FRAME].get_f32();
     
     if speed_x.abs() > 0.0 {
         speed_x += deccel_x;

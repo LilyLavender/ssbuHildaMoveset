@@ -24,6 +24,7 @@ use {
     smash_script::*,
     smashline::{*, Priority::*}
 };
+use table_const::*;
 
 pub static mut FIGHTER_IKE_GENERATE_ARTICLE_SHORTAXE : i32 = 0x1;
 pub const FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SUMMON_SHORTAXE : i32 = 0x200000E3;
