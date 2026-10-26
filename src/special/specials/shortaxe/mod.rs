@@ -72,7 +72,7 @@ unsafe extern "C" fn ike_shortaxe_fly_main_loop(weapon: &mut L2CWeaponCommon) ->
     0.into()
 }
 
-unsafe extern "C" fn ike_shortaxe_fly_end(weapon: &mut L2CWeaponCommon) -> L2CValue {
+unsafe extern "C" fn ike_shortaxe_fly_end(_weapon: &mut L2CWeaponCommon) -> L2CValue {
     return 0.into();
 }
 
