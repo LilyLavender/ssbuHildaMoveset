@@ -108,6 +108,9 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
         }
     };
 
+    if !the_csk_collection_api::add_narration_characall_entry("vc_narration_characall_hilda") {
+        println!("[hilda_moveset] Failed to register vc_narration_characall_hilda!");
+    }
     the_csk_collection_api::add_chara_db_entry_info(the_csk_collection_api::CharacterDatabaseEntry {
 		ui_chara_id: smash::hash40("ui_chara_hilda"), 
 		fighter_kind: the_csk_collection_api::Hash40Type::Overwrite(0x10F405480F /* fighter_kind_ike */), 
@@ -145,7 +148,7 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
 		result_pf2: the_csk_collection_api::BoolType::Overwrite(true), 
 		color_num: the_csk_collection_api::UnsignedByteType::Overwrite(color_num as u8), 
 		extra_hash_maps: the_csk_collection_api::Hash40Map::Overwrite(std::collections::HashMap::from([
-				(0x1337FC912E /* characall_label_c00 */, the_csk_collection_api::Hash40Type::Overwrite(0x1A0C76BF83 /* vc_narration_characall_ike */)), 
+				(0x1337FC912E /* characall_label_c00 */, the_csk_collection_api::Hash40Type::Overwrite(smash::hash40("vc_narration_characall_hilda"))), 
 				(0x1340FBA1B8 /* characall_label_c01 */, the_csk_collection_api::Hash40Type::Overwrite(0x0)), 
 				(0x13D9F2F002 /* characall_label_c02 */, the_csk_collection_api::Hash40Type::Overwrite(0x0)), 
 				(0x13AEF5C094 /* characall_label_c03 */, the_csk_collection_api::Hash40Type::Overwrite(0x0)), 
