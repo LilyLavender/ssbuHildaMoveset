@@ -26,7 +26,8 @@ use {
 };
 use table_const::*;
 
-pub static mut FIGHTER_IKE_GENERATE_ARTICLE_SHORTAXE : i32 = 0x1;
+pub static mut FIGHTER_IKE_GENERATE_ARTICLE_SHORTAXE : i32 = -1;
+pub static mut WEAPON_KIND_IKE_SHORTAXE : i32 = -1;
 pub const FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SUMMON_SHORTAXE : i32 = 0x200000E3;
 pub const FIGHTER_IKE_INSTANCE_WORK_ID_INT_SHORTAXE_COOLDOWN : i32 = 0x100000C0;
 
@@ -72,7 +73,7 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
     }
 
 	param_config::disable_kirby_copy(*FIGHTER_KIND_IKE, marked_slots.clone());
-	param_config::disable_villager_pocket(*FIGHTER_KIND_IKE, marked_slots.clone(), *WEAPON_KIND_KOOPAJR_CANNONBALL);
+	param_config::disable_villager_pocket(*FIGHTER_KIND_IKE, marked_slots.clone(), unsafe { WEAPON_KIND_IKE_SHORTAXE });
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_accel_mul"), 0, 0.21));
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_accel_add"), 0, 0.105));
 	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_speed_max"), 0, 1.103));
@@ -326,7 +327,9 @@ pub fn main() {
     }
 	
 	unsafe {
-		FIGHTER_IKE_GENERATE_ARTICLE_SHORTAXE += smashline::clone_weapon("koopajr", *WEAPON_KIND_KOOPAJR_CANNONBALL, "ike", "shortaxe", false);
+		let shortaxe = smashline::clone_weapon("ike", "shortaxe", *WEAPON_KIND_KOOPAJR_CANNONBALL, false);
+		FIGHTER_IKE_GENERATE_ARTICLE_SHORTAXE = shortaxe.generate_id;
+		WEAPON_KIND_IKE_SHORTAXE = shortaxe.weapon_id;
 	}
 
 	aerials::install();
