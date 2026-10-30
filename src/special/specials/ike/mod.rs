@@ -39,7 +39,7 @@ unsafe extern "C" fn ike_specials_main(fighter: &mut L2CFighterCommon) -> L2CVal
     let shortaxe_cooldown = WorkModule::get_int(fighter.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_INT_SHORTAXE_COOLDOWN);
     if shortaxe_cooldown == 0 {
         WorkModule::on_flag(fighter.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SUMMON_SHORTAXE);
-        WorkModule::set_int(fighter.module_accessor, 180, FIGHTER_IKE_INSTANCE_WORK_ID_INT_SHORTAXE_COOLDOWN);
+        WorkModule::set_int(fighter.module_accessor, SPECIAL_S_SHORTAXE_COOLDOWN, FIGHTER_IKE_INSTANCE_WORK_ID_INT_SHORTAXE_COOLDOWN);
     }
     PostureModule::set_stick_lr(fighter.module_accessor, 0.0);
     PostureModule::update_rot_y_lr(fighter.module_accessor);

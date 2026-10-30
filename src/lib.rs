@@ -21,6 +21,7 @@ use {
     smashline::{*, Priority::*}
 };
 use table_const::*;
+pub use variables::*;
 
 pub static mut FIGHTER_IKE_GENERATE_ARTICLE_SHORTAXE : i32 = -1;
 pub static mut WEAPON_KIND_IKE_SHORTAXE : i32 = -1;
@@ -70,26 +71,26 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
 
 	param_config::disable_kirby_copy(*FIGHTER_KIND_IKE, marked_slots.clone());
 	param_config::disable_villager_pocket(*FIGHTER_KIND_IKE, marked_slots.clone(), unsafe { WEAPON_KIND_IKE_SHORTAXE });
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_accel_mul"), 0, 0.21));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_accel_add"), 0, 0.105));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_speed_max"), 0, 1.103));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("ground_brake"), 0, 0.102));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("run_accel_mul"), 0, 0.165));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("run_accel_add"), 0, 0.044));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("run_speed_max"), 0, 1.605));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("dash_speed"), 0, 2.03));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_initial_y"), 0, 17.875));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_y"), 0, 32.5));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("mini_jump_y"), 0, 17.0));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_aerial_y"), 0, 32.5));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_speed_x_mul"), 0, 0.9));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_speed_x_max"), 0, 1.2));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_n"), 0, 9.0));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_f"), 0, 13.0));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_b"), 0, 11.0));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_hi"), 0, 10.0));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_lw"), 0, 28.0));
-	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("weight"), 0, 82.0));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_accel_mul"), 0, PARAM_WALK_ACCEL_MUL));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_accel_add"), 0, PARAM_WALK_ACCEL_ADD));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_speed_max"), 0, PARAM_WALK_SPEED_MAX));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("ground_brake"), 0, PARAM_GROUND_BRAKE));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("run_accel_mul"), 0, PARAM_RUN_ACCEL_MUL));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("run_accel_add"), 0, PARAM_RUN_ACCEL_ADD));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("run_speed_max"), 0, PARAM_RUN_SPEED_MAX));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("dash_speed"), 0, PARAM_DASH_SPEED));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_initial_y"), 0, PARAM_JUMP_INITIAL_Y));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_y"), 0, PARAM_JUMP_Y));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("mini_jump_y"), 0, PARAM_MINI_JUMP_Y));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_aerial_y"), 0, PARAM_JUMP_AERIAL_Y));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_speed_x_mul"), 0, PARAM_JUMP_SPEED_X_MUL));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_speed_x_max"), 0, PARAM_JUMP_SPEED_X_MAX));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_n"), 0, PARAM_LANDING_ATTACK_AIR_FRAME_N));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_f"), 0, PARAM_LANDING_ATTACK_AIR_FRAME_F));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_b"), 0, PARAM_LANDING_ATTACK_AIR_FRAME_B));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_hi"), 0, PARAM_LANDING_ATTACK_AIR_FRAME_HI));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_lw"), 0, PARAM_LANDING_ATTACK_AIR_FRAME_LW));
+	param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("weight"), 0, PARAM_WEIGHT));
 	
     if lowest_color == -1 {
         return;
@@ -304,6 +305,7 @@ mod grounded;
 mod smashes;
 mod special;
 mod frame;
+mod variables;
 
 #[skyline::main(name = "hilda_moveset")]
 pub fn main() {

@@ -63,8 +63,8 @@ unsafe extern "C" fn ike_effect_attacklw4charge(agent: &mut L2CAgentBase) {
 }
 
 unsafe extern "C" fn ike_game_attackall4_helper(agent: &mut L2CAgentBase) {
-    if smash::app::sv_math::rand(hash40("agent"), 100) < 30 {
-        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_DAMAGE_POWER, 20.0);
+    if smash::app::sv_math::rand(hash40("agent"), 100) < ATTACK4_ARMOR_CHANCE {
+        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_DAMAGE_POWER, ATTACK4_ARMOR_DAMAGE);
         macros::EFFECT(agent, Hash40::new("hilda_goneril_popup"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
     }
 }
