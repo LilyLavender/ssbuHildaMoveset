@@ -61,11 +61,7 @@ unsafe extern "C" fn ike_shortaxe_fly_main_loop(weapon: &mut L2CWeaponCommon) ->
     PostureModule::set_rot(weapon.module_accessor, &Vector3f{ x: 0.0, y: 90.0, z: rot_z }, 0);
     
     // Set speed
-    weapon.clear_lua_stack();
-    weapon.push_lua_stack(&mut L2CValue::new_int(*WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL as u64));
-    weapon.push_lua_stack(&mut L2CValue::new_num(speed_x));
-    weapon.push_lua_stack(&mut L2CValue::new_num(speed_y));
-    sv_kinetic_energy::set_speed(weapon.lua_state_agent);
+    sv_kinetic_energy!(set_speed, weapon, *WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, speed_x, speed_y);
 
     0.into()
 }

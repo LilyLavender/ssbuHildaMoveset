@@ -48,14 +48,8 @@ unsafe extern "C" fn ike_speciallw_exec(fighter: &mut L2CFighterCommon) -> L2CVa
         KineticModule::enable_energy(fighter.module_accessor, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY);
         let air_accel_y = WorkModule::get_param_float(fighter.module_accessor, hash40("air_accel_y"), 0) * -1.0;
         let air_speed_y_stable = WorkModule::get_param_float(fighter.module_accessor, hash40("air_speed_y_stable"), 0);
-        fighter.clear_lua_stack();
-        fighter.push_lua_stack(&mut L2CValue::new_int(*FIGHTER_KINETIC_ENERGY_ID_GRAVITY as u64));
-        fighter.push_lua_stack(&mut L2CValue::new_num(air_accel_y));
-        sv_kinetic_energy::set_accel(fighter.lua_state_agent);
-        fighter.clear_lua_stack();
-        fighter.push_lua_stack(&mut L2CValue::new_int(*FIGHTER_KINETIC_ENERGY_ID_GRAVITY as u64));
-        fighter.push_lua_stack(&mut L2CValue::new_num(air_speed_y_stable));
-        sv_kinetic_energy::set_limit_speed(fighter.lua_state_agent);
+        sv_kinetic_energy!(set_accel, fighter, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY, air_accel_y);
+        sv_kinetic_energy!(set_limit_speed, fighter, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY, air_speed_y_stable);
     }
     return 0.into();
 }
