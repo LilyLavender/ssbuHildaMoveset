@@ -206,15 +206,16 @@ unsafe extern "C" fn ike_effect_attackairlw(agent: &mut L2CAgentBase) {
 
 pub fn install() {
     Agent::new("ike")
-        .game_acmd("game_attackairhi_hilda", ike_game_attackairhi, Default)
-        .effect_acmd("effect_attackairhi_hilda", ike_effect_attackairhi, Default)
-        .game_acmd("game_attackairb_hilda", ike_game_attackairb, Default)
-        .effect_acmd("effect_attackairb_hilda", ike_effect_attackairb, Default)
-        .game_acmd("game_attackairn_hilda", ike_game_attackairn, Default)
-        .effect_acmd("effect_attackairn_hilda", ike_effect_attackairn, Default)
-        .game_acmd("game_attackairf_hilda", ike_game_attackairf, Default)
-        .effect_acmd("effect_attackairf_hilda", ike_effect_attackairf, Default)
-        .game_acmd("game_attackairlw_hilda", ike_game_attackairlw, Default)
-        .effect_acmd("effect_attackairlw_hilda", ike_effect_attackairlw, Default)
+        .set_costume(marked_costumes())
+        .game_acmd("game_attackairhi", ike_game_attackairhi, Default)
+        .effect_acmd("effect_attackairhi", ike_effect_attackairhi, Default)
+        .game_acmd("game_attackairb", ike_game_attackairb, Default)
+        .effect_acmd("effect_attackairb", ike_effect_attackairb, Default)
+        .game_acmd("game_attackairn", ike_game_attackairn, Default)
+        .effect_acmd("effect_attackairn", ike_effect_attackairn, Default)
+        .game_acmd("game_attackairf", ike_game_attackairf, Default)
+        .effect_acmd("effect_attackairf", ike_effect_attackairf, Default)
+        .game_acmd("game_attackairlw", ike_game_attackairlw, Default)
+        .effect_acmd("effect_attackairlw", ike_effect_attackairlw, Default)
         .install();
 }

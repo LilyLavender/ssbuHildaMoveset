@@ -204,20 +204,21 @@ unsafe extern "C" fn ike_game_attackdash(agent: &mut L2CAgentBase) {
 
 pub fn install() {
     Agent::new("ike")
+        .set_costume(marked_costumes())
         // Jabs
-        .game_acmd("game_attack11_hilda", ike_game_attack11, Default)
-        .effect_acmd("effect_attack11_hilda", ike_effect_attack11, Default)
-        .game_acmd("game_attack12_hilda", ike_game_attack12, Default)
-        .effect_acmd("effect_attack12_hilda", ike_effect_attack12, Default)
-        .game_acmd("game_attack13_hilda", ike_game_attack13, Default)
+        .game_acmd("game_attack11", ike_game_attack11, Default)
+        .effect_acmd("effect_attack11", ike_effect_attack11, Default)
+        .game_acmd("game_attack12", ike_game_attack12, Default)
+        .effect_acmd("effect_attack12", ike_effect_attack12, Default)
+        .game_acmd("game_attack13", ike_game_attack13, Default)
         // Tilts
-        .game_acmd("game_attacks3_hilda", ike_game_attacks3, Default)
-        .game_acmd("game_attacks3hi_hilda", ike_game_attacks3hi, Default)
-        .game_acmd("game_attacks3lw_hilda", ike_game_attacks3lw, Default)
-        .game_acmd("game_attackhi3_hilda", ike_game_attackhi3, Default)
-        .effect_acmd("effect_attackhi3_hilda", ike_effect_attackhi3, Default)
-        .game_acmd("game_attacklw3_hilda", ike_game_attacklw3, Default)
+        .game_acmd("game_attacks3", ike_game_attacks3, Default)
+        .game_acmd("game_attacks3hi", ike_game_attacks3hi, Default)
+        .game_acmd("game_attacks3lw", ike_game_attacks3lw, Default)
+        .game_acmd("game_attackhi3", ike_game_attackhi3, Default)
+        .effect_acmd("effect_attackhi3", ike_effect_attackhi3, Default)
+        .game_acmd("game_attacklw3", ike_game_attacklw3, Default)
         // Dash attack
-        .game_acmd("game_attackdash_hilda", ike_game_attackdash, Default)
+        .game_acmd("game_attackdash", ike_game_attackdash, Default)
         .install();
 }

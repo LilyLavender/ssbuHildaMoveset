@@ -2,9 +2,6 @@ use super::*;
 
 // STATUS
 unsafe extern "C" fn ike_specialn_pre(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Pre, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
-    }
     StatusModule::init_settings(
         fighter.module_accessor, 
         smash::app::SituationKind(*SITUATION_KIND_NONE), 
@@ -32,17 +29,11 @@ unsafe extern "C" fn ike_specialn_pre(fighter: &mut L2CFighterCommon) -> L2CValu
     return 0.into();
 }
 
-unsafe extern "C" fn ike_specialn_exit(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Exit, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
-    }
+unsafe extern "C" fn ike_specialn_exit(_fighter: &mut L2CFighterCommon) -> L2CValue {
     return 0.into();
 }
 
 unsafe extern "C" fn ike_specialn_exec(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Exec, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
-    }
     let situation_kind = StatusModule::situation_kind(fighter.module_accessor);
     if situation_kind == *SITUATION_KIND_AIR {
         KineticModule::enable_energy(fighter.module_accessor, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY);
@@ -54,17 +45,11 @@ unsafe extern "C" fn ike_specialn_exec(fighter: &mut L2CFighterCommon) -> L2CVal
     return 0.into();
 }
 
-unsafe extern "C" fn ike_specialn_init(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Init, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
-    }
+unsafe extern "C" fn ike_specialn_init(_fighter: &mut L2CFighterCommon) -> L2CValue {
     return 0.into();
 }
 
 unsafe extern "C" fn ike_specialn_main(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
-    }
     PostureModule::set_stick_lr(fighter.module_accessor, 0.0);
     PostureModule::update_rot_y_lr(fighter.module_accessor);
     fighter.sub_shift_status_main(L2CValue::Ptr(ike_specialn_main_loop as *const () as _))
@@ -116,10 +101,7 @@ unsafe extern "C" fn ike_specialn_main_loop(fighter: &mut L2CFighterCommon) -> L
     return 0.into();
 }
 
-unsafe extern "C" fn ike_specialn_end(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(End, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
-    }
+unsafe extern "C" fn ike_specialn_end(_fighter: &mut L2CFighterCommon) -> L2CValue {
     return 0.into();
 }
 
@@ -185,19 +167,20 @@ unsafe extern "C" fn ike_expression_specialn(agent: &mut L2CAgentBase) {
 
 pub fn install() {
     Agent::new("ike")
+        .set_costume(marked_costumes())
         .status(Pre, *FIGHTER_STATUS_KIND_SPECIAL_N, ike_specialn_pre)
         .status(Exit, *FIGHTER_STATUS_KIND_SPECIAL_N, ike_specialn_exit)
         .status(Exec, *FIGHTER_STATUS_KIND_SPECIAL_N, ike_specialn_exec)
         .status(Init, *FIGHTER_STATUS_KIND_SPECIAL_N, ike_specialn_init)
         .status(Main, *FIGHTER_STATUS_KIND_SPECIAL_N, ike_specialn_main)
         .status(End, *FIGHTER_STATUS_KIND_SPECIAL_N, ike_specialn_end)
-        .game_acmd("game_specialn_hilda", ike_game_specialn, Default)
-        .game_acmd("game_specialairn_hilda", ike_game_specialn, Default)
-        .effect_acmd("effect_specialn_hilda", ike_effect_specialn, Default)
-        .effect_acmd("effect_specialairn_hilda", ike_effect_specialn, Default)
-        .sound_acmd("sound_specialn_hilda", ike_sound_specialn, Default)
-        .sound_acmd("sound_specialairn_hilda", ike_sound_specialn, Default)
-        .expression_acmd("expression_specialn_hilda", ike_expression_specialn, Default)
-        .expression_acmd("expression_specialairn_hilda", ike_expression_specialn, Default)
+        .game_acmd("game_specialn", ike_game_specialn, Default)
+        .game_acmd("game_specialairn", ike_game_specialn, Default)
+        .effect_acmd("effect_specialn", ike_effect_specialn, Default)
+        .effect_acmd("effect_specialairn", ike_effect_specialn, Default)
+        .sound_acmd("sound_specialn", ike_sound_specialn, Default)
+        .sound_acmd("sound_specialairn", ike_sound_specialn, Default)
+        .expression_acmd("expression_specialn", ike_expression_specialn, Default)
+        .expression_acmd("expression_specialairn", ike_expression_specialn, Default)
         .install();
 }

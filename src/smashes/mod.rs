@@ -209,13 +209,14 @@ unsafe extern "C" fn ike_expression_attacks4(agent: &mut L2CAgentBase) {
 
 pub fn install() {
     Agent::new("ike")
-        .game_acmd("game_attacks4_hilda", ike_game_attacks4, Default)
-        .effect_acmd("effect_attacks4_hilda", ike_effect_attacks4, Default)
-        .sound_acmd("sound_attacks4_hilda", ike_sound_attacks4, Default)
-        .expression_acmd("expression_attacks4_hilda", ike_expression_attacks4, Default)
-        .game_acmd("game_attackhi4_hilda", ike_game_attackhi4, Default)
-        .game_acmd("game_attacklw4_hilda", ike_game_attacklw4, Default)
-        .effect_acmd("effect_attacklw4_hilda", ike_effect_attacklw4, Default)
-        .effect_acmd("effect_attacklw4charge_hilda", ike_effect_attacklw4charge, Default)
+        .set_costume(marked_costumes())
+        .game_acmd("game_attacks4", ike_game_attacks4, Default)
+        .effect_acmd("effect_attacks4", ike_effect_attacks4, Default)
+        .sound_acmd("sound_attacks4", ike_sound_attacks4, Default)
+        .expression_acmd("expression_attacks4", ike_expression_attacks4, Default)
+        .game_acmd("game_attackhi4", ike_game_attackhi4, Default)
+        .game_acmd("game_attacklw4", ike_game_attacklw4, Default)
+        .effect_acmd("effect_attacklw4", ike_effect_attacklw4, Default)
+        .effect_acmd("effect_attacklw4charge", ike_effect_attacklw4charge, Default)
         .install();
 }

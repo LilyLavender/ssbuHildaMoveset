@@ -2,9 +2,6 @@ use super::*;
 
 // STATUS
 unsafe extern "C" fn ike_specials_pre(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Pre, fighter, *FIGHTER_STATUS_KIND_SPECIAL_S)(fighter);
-    }
     StatusModule::init_settings(
         fighter.module_accessor, 
         smash::app::SituationKind(*SITUATION_KIND_NONE),  
@@ -33,9 +30,6 @@ unsafe extern "C" fn ike_specials_pre(fighter: &mut L2CFighterCommon) -> L2CValu
 }
 
 unsafe extern "C" fn ike_specials_main(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_SPECIAL_S)(fighter);
-    }
     let shortaxe_cooldown = WorkModule::get_int(fighter.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_INT_SHORTAXE_COOLDOWN);
     if shortaxe_cooldown == 0 {
         WorkModule::on_flag(fighter.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SUMMON_SHORTAXE);
@@ -93,9 +87,6 @@ unsafe extern "C" fn ike_specials_main_loop(fighter: &mut L2CFighterCommon) -> L
 }
 
 unsafe extern "C" fn ike_specials_end(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(End, fighter, *FIGHTER_STATUS_KIND_SPECIAL_S)(fighter);
-    }
     WorkModule::off_flag(fighter.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SUMMON_SHORTAXE);
     return 0.into();
 }
@@ -119,15 +110,24 @@ unsafe extern "C" fn ike_effect_specials(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn ike_sound_specials(_agent: &mut L2CAgentBase) {}
+
+unsafe extern "C" fn ike_expression_specials(_agent: &mut L2CAgentBase) {}
+
 pub fn install() {
     Agent::new("ike")
+        .set_costume(marked_costumes())
         .status(Pre, *FIGHTER_STATUS_KIND_SPECIAL_S, ike_specials_pre)
         .status(Main, *FIGHTER_STATUS_KIND_SPECIAL_S, ike_specials_main)
         .status(End, *FIGHTER_STATUS_KIND_SPECIAL_S, ike_specials_end)
-        .game_acmd("game_specials_hilda", ike_game_specials, Default)
-        .game_acmd("game_specialairs_hilda", ike_game_specials, Default)
-        .effect_acmd("effect_specials_hilda", ike_effect_specials, Default)
-        .effect_acmd("effect_specialairs_hilda", ike_effect_specials, Default)
+        .game_acmd("game_specials", ike_game_specials, Default)
+        .game_acmd("game_specialairs", ike_game_specials, Default)
+        .effect_acmd("effect_specials", ike_effect_specials, Default)
+        .effect_acmd("effect_specialairs", ike_effect_specials, Default)
+        .sound_acmd("sound_specials", ike_sound_specials, Default)
+        .sound_acmd("sound_specialairs", ike_sound_specials, Default)
+        .expression_acmd("expression_specials", ike_expression_specials, Default)
+        .expression_acmd("expression_specialairs", ike_expression_specials, Default)
         .install();
 }
 
