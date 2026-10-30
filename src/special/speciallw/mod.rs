@@ -132,7 +132,7 @@ unsafe extern "C" fn ike_speciallw_end(fighter: &mut L2CFighterCommon) -> L2CVal
 // ACMD
 unsafe extern "C" fn ike_game_speciallw(agent: &mut L2CAgentBase) {
     macros::FT_MOTION_RATE(agent, 1.7);
-	frame(agent.lua_state_agent, 30.0);
+    frame(agent.lua_state_agent, 30.0);
     macros::FT_MOTION_RATE(agent, 1.2);
     frame(agent.lua_state_agent, 33.0);
     if macros::is_excute(agent) {
@@ -167,7 +167,7 @@ unsafe extern "C" fn ike_game_speciallw(agent: &mut L2CAgentBase) {
 
 unsafe extern "C" fn ike_game_specialairlw(agent: &mut L2CAgentBase) {
     macros::FT_MOTION_RATE(agent, 1.7);
-	frame(agent.lua_state_agent, 30.0);
+    frame(agent.lua_state_agent, 30.0);
     macros::FT_MOTION_RATE(agent, 1.2);
     frame(agent.lua_state_agent, 33.0);
     if macros::is_excute(agent) {
