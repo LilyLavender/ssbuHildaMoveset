@@ -202,21 +202,75 @@ unsafe extern "C" fn ike_game_attackdash(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn ike_sound_attack11(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 3.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("se_ike_swing_l"));
+    }
+}
+
+unsafe extern "C" fn ike_sound_attack12(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 4.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("se_ike_swing_l"));
+        macros::PLAY_SE(agent, Hash40::new("se_common_swing_05"));
+    }
+}
+
+unsafe extern "C" fn ike_sound_attacks3(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 6.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SEQUENCE(agent, Hash40::new("seq_ike_rnd_attack"));
+    }
+    frame(agent.lua_state_agent, 12.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("se_ike_swing_l"));
+    }
+}
+
+unsafe extern "C" fn ike_sound_attacks3hilw(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 6.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SEQUENCE(agent, Hash40::new("seq_ike_rnd_attack"));
+    }
+    frame(agent.lua_state_agent, 11.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("se_ike_swing_l"));
+    }
+}
+
+unsafe extern "C" fn ike_sound_attackhi3(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 5.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SEQUENCE(agent, Hash40::new("seq_ike_rnd_attack"));
+    }
+    frame(agent.lua_state_agent, 13.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("se_ike_swing_l"));
+    }
+}
+
 pub fn install() {
     Agent::new("ike")
         .set_costume(marked_costumes())
         // Jabs
         .game_acmd("game_attack11", ike_game_attack11, Default)
         .effect_acmd("effect_attack11", ike_effect_attack11, Default)
+        .sound_acmd("sound_attack11", ike_sound_attack11, Default)
         .game_acmd("game_attack12", ike_game_attack12, Default)
         .effect_acmd("effect_attack12", ike_effect_attack12, Default)
+        .sound_acmd("sound_attack12", ike_sound_attack12, Default)
         .game_acmd("game_attack13", ike_game_attack13, Default)
         // Tilts
         .game_acmd("game_attacks3", ike_game_attacks3, Default)
+        .sound_acmd("sound_attacks3", ike_sound_attacks3, Default)
         .game_acmd("game_attacks3hi", ike_game_attacks3hi, Default)
+        .sound_acmd("sound_attacks3hi", ike_sound_attacks3hilw, Default)
         .game_acmd("game_attacks3lw", ike_game_attacks3lw, Default)
+        .sound_acmd("sound_attacks3lw", ike_sound_attacks3hilw, Default)
         .game_acmd("game_attackhi3", ike_game_attackhi3, Default)
         .effect_acmd("effect_attackhi3", ike_effect_attackhi3, Default)
+        .sound_acmd("sound_attackhi3", ike_sound_attackhi3, Default)
         .game_acmd("game_attacklw3", ike_game_attacklw3, Default)
         // Dash attack
         .game_acmd("game_attackdash", ike_game_attackdash, Default)

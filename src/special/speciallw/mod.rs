@@ -172,7 +172,7 @@ unsafe extern "C" fn ike_game_specialairlw(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn ike_effect_speciallw(agent: &mut L2CAgentBase) {
     if macros::is_excute(agent) {
         macros::LANDING_EFFECT(agent, Hash40::new("null"), Hash40::new("top"), -5, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, false);
-        macros::EFFECT_FOLLOW(agent, Hash40::new("brave_devil_sword"), Hash40::new("sword"), 0, 0, 0, 0, 0, -90, 1, true);
+        macros::EFFECT_FOLLOW(agent, Hash40::new("ike_devil_sword"), Hash40::new("sword"), 0, 0, 0, 0, 0, 0, 1, true);
     }
     frame(agent.lua_state_agent, 32.0);
     if macros::is_excute(agent) {
@@ -190,7 +190,7 @@ unsafe extern "C" fn ike_effect_speciallw(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 38.0);
     if macros::is_excute(agent) {
         macros::LANDING_EFFECT(agent, Hash40::new("sys_landing_smoke"), Hash40::new("top"), 1.2, 0, 12, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
-        macros::LANDING_EFFECT(agent, Hash40::new("brave_devil_ground"), Hash40::new("top"), 1.2, 0, 12, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        macros::LANDING_EFFECT(agent, Hash40::new("ike_devil_ground"), Hash40::new("top"), 1.2, 0, 12, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
         macros::QUAKE(agent, *CAMERA_QUAKE_KIND_S);
     }
     frame(agent.lua_state_agent, 42.0);
@@ -199,13 +199,13 @@ unsafe extern "C" fn ike_effect_speciallw(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 77.0);
     if macros::is_excute(agent) {
-        macros::EFFECT_OFF_KIND(agent, Hash40::new("brave_devil_sword"), false, true);
+        macros::EFFECT_OFF_KIND(agent, Hash40::new("ike_devil_sword"), false, true);
     }
 }
 
 unsafe extern "C" fn ike_effect_specialairlw(agent: &mut L2CAgentBase) {
     if macros::is_excute(agent) {
-        macros::EFFECT_FOLLOW(agent, Hash40::new("brave_devil_sword"), Hash40::new("sword"), 0, 0, 0, 0, 0, -90, 1, true);
+        macros::EFFECT_FOLLOW(agent, Hash40::new("ike_devil_sword"), Hash40::new("sword"), 0, 0, 0, 0, 0, 0, 1, true);
     }
     frame(agent.lua_state_agent, 32.0);
     if macros::is_excute(agent) {
@@ -217,11 +217,43 @@ unsafe extern "C" fn ike_effect_specialairlw(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 77.0);
     if macros::is_excute(agent) {
-        macros::EFFECT_OFF_KIND(agent, Hash40::new("brave_devil_sword"), false, true);
+        macros::EFFECT_OFF_KIND(agent, Hash40::new("ike_devil_sword"), false, true);
     }
 }
 
 unsafe extern "C" fn ike_sound_speciallw(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 1.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("se_brave_special_l21"));
+    }
+    frame(agent.lua_state_agent, 10.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("vc_ike_attack07"));
+    }
+    frame(agent.lua_state_agent, 33.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("se_brave_special_l21_02"));
+    }
+    frame(agent.lua_state_agent, 37.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("se_ike_special_n07"));
+    }
+    frame(agent.lua_state_agent, 41.0);
+    if macros::is_excute(agent) {
+        macros::STOP_SE(agent, Hash40::new("se_brave_special_l21_02"));
+        macros::PLAY_SE(agent, Hash40::new("se_brave_special_l21_04"));
+    }
+    frame(agent.lua_state_agent, 42.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("se_ike_special_n08"));
+    }
+    frame(agent.lua_state_agent, 82.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("se_brave_special_l21_03"));
+    }
+}
+
+unsafe extern "C" fn ike_sound_specialairlw(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     if macros::is_excute(agent) {
         macros::PLAY_SE(agent, Hash40::new("se_brave_special_l21"));
@@ -300,7 +332,7 @@ pub fn install() {
         .effect_acmd("effect_speciallw", ike_effect_speciallw, Default)
         .effect_acmd("effect_specialairlw", ike_effect_specialairlw, Default)
         .sound_acmd("sound_speciallw", ike_sound_speciallw, Default)
-        .sound_acmd("sound_specialairlw", ike_sound_speciallw, Default)
+        .sound_acmd("sound_specialairlw", ike_sound_specialairlw, Default)
         .expression_acmd("expression_speciallw", ike_expression_speciallw, Default)
         .expression_acmd("expression_specialairlw", ike_expression_specialairlw, Default)
         .install();

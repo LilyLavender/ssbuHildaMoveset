@@ -78,11 +78,18 @@ unsafe extern "C" fn ike_shortaxe_game_fly(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn ike_shortaxe_effect_fly(agent: &mut L2CAgentBase) {
+    if macros::is_excute(agent) {
+        macros::EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("ike_axe_blur"), Hash40::new("top"), 0, 1, 0, 0, 0, 0, 1.2, true);
+    }
+}
+
 pub fn install() {
     Agent::new("ike_shortaxe")
         .status(Pre, 0x0, ike_shortaxe_fly_pre)
         .status(Main, 0x0, ike_shortaxe_fly_main)
         .status(End, 0x0, ike_shortaxe_fly_end)
         .game_acmd("game_fly", ike_shortaxe_game_fly, Default)
+        .effect_acmd("effect_fly", ike_shortaxe_effect_fly, Default)
         .install();
 }

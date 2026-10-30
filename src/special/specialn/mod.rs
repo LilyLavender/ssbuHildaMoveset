@@ -142,9 +142,12 @@ unsafe extern "C" fn ike_effect_specialn(agent: &mut L2CAgentBase) {
 }
 
 unsafe extern "C" fn ike_sound_specialn(agent: &mut L2CAgentBase) {
-    frame(agent.lua_state_agent, 11.0);
+    frame(agent.lua_state_agent, 6.0);
     if macros::is_excute(agent) {
         macros::PLAY_SEQUENCE(agent, Hash40::new("seq_ike_rnd_attack"));
+    }
+    frame(agent.lua_state_agent, 9.0);
+    if macros::is_excute(agent) {
         macros::PLAY_SE(agent, Hash40::new("se_ike_swing_l"));
         macros::PLAY_SE(agent, Hash40::new("se_common_swing_05"));
     }

@@ -55,17 +55,21 @@ unsafe extern "C" fn ike_effect_attacklw4(agent: &mut L2CAgentBase) {
 
 unsafe extern "C" fn ike_effect_attacklw4charge(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 5.0);
-    if macros::is_excute(agent) {
-        macros::FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), 0, 0, -2, 0, 0, 0, 1, 4, 0, 10, 0, 0, 0, true);
+    loop {
+        if macros::is_excute(agent) {
+            macros::FOOT_EFFECT(agent, Hash40::new("sys_run_smoke"), Hash40::new("top"), 0, 0, -2, 0, 0, 0, 1, 4, 0, 10, 0, 0, 0, true);
+        }
+        wait(agent.lua_state_agent, 5.0);
+        if macros::is_excute(agent) {
+            macros::EFFECT(agent, Hash40::new("sys_smash_flash_s"), Hash40::new("haver"), 0, 16, 1, 0, 0, 0, 1, 3, 3, 3, 0, 0, 0, true);
+        }
     }
-    wait(agent.lua_state_agent, 5.0);
-    macros::EFFECT(agent, Hash40::new("sys_smash_flash_s"), Hash40::new("haver"), 0, 16, 1, 0, 0, 0, 1, 3, 3, 3, 0, 0, 0, true);
 }
 
 unsafe extern "C" fn ike_game_attackall4_helper(agent: &mut L2CAgentBase) {
     if smash::app::sv_math::rand(hash40("agent"), 100) < ATTACK4_ARMOR_CHANCE {
         damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_DAMAGE_POWER, ATTACK4_ARMOR_DAMAGE);
-        macros::EFFECT(agent, Hash40::new("hilda_goneril_popup"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
+        macros::EFFECT(agent, Hash40::new("ike_goneril_popup"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
     }
 }
 
@@ -142,17 +146,17 @@ unsafe extern "C" fn ike_effect_attacks4(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 21.0);
     if macros::is_excute(agent) {
-        macros::EFFECT(agent, Hash40::new("master_spear_scrape_ground"), Hash40::new("top"), -8, 0, 13, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
-        macros::EFFECT(agent, Hash40::new("master_spear_scrape"), Hash40::new("top"), -16, 0, 4, 0, 18, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        macros::EFFECT(agent, Hash40::new("ike_spear_scrape_ground"), Hash40::new("top"), -8, 0, 13, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, true);
+        macros::EFFECT(agent, Hash40::new("ike_spear_scrape"), Hash40::new("top"), -16, 0, 4, 0, 18, 0, 1, 0, 0, 0, 0, 0, 0, true);
     }
     frame(agent.lua_state_agent, 23.0);
     if macros::is_excute(agent) {
-        macros::EFFECT_FOLLOW(agent, Hash40::new("master_spear_slash"), Hash40::new("top"), 2, 15, 8, 8, -5, 68, 0.95, true);
+        macros::EFFECT_FOLLOW(agent, Hash40::new("ike_spear_slash"), Hash40::new("top"), 2, 15, 8, 8, -5, 68, 0.95, true);
         EffectModule::set_disable_render_offset_last(agent.module_accessor);
-        macros::EFFECT_FOLLOW(agent, Hash40::new("master_spear_slash_particle_end"), Hash40::new("top"), 2, 15, 8, 8, -5, 68, 0.95, true);
+        macros::EFFECT_FOLLOW(agent, Hash40::new("ike_spear_slash_particle_end"), Hash40::new("top"), 2, 15, 8, 8, -5, 68, 0.95, true);
         EffectModule::set_disable_render_offset_last(agent.module_accessor);
         EffectModule::enable_sync_init_pos_last(agent.module_accessor);
-        macros::EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("master_spear_slash_particle"), Hash40::new("top"), 2, 14, 8, 8, -5, 68, 0.85, true);
+        macros::EFFECT_FOLLOW_NO_STOP(agent, Hash40::new("ike_spear_slash_particle"), Hash40::new("top"), 2, 14, 8, 8, -5, 68, 0.85, true);
         EffectModule::enable_sync_init_pos_last(agent.module_accessor);
     }
     frame(agent.lua_state_agent, 24.0);
@@ -162,11 +166,11 @@ unsafe extern "C" fn ike_effect_attacks4(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 27.0);
     if macros::is_excute(agent) {
         macros::AFTER_IMAGE_OFF(agent, 3);
-        macros::EFFECT_OFF_KIND(agent, Hash40::new("master_spear_scrape"), false, true);
+        macros::EFFECT_OFF_KIND(agent, Hash40::new("ike_spear_scrape"), false, true);
     }
     frame(agent.lua_state_agent, 35.0);
     if macros::is_excute(agent) {
-        macros::EFFECT_OFF_KIND(agent, Hash40::new("master_spear_slash_particle"), false, true);
+        macros::EFFECT_OFF_KIND(agent, Hash40::new("ike_spear_slash_particle"), false, true);
     }
 }
 
