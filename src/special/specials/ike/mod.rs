@@ -29,6 +29,26 @@ unsafe extern "C" fn ike_specials_pre(fighter: &mut L2CFighterCommon) -> L2CValu
     0.into()
 }
 
+unsafe extern "C" fn ike_specials_exit(_fighter: &mut L2CFighterCommon) -> L2CValue {
+    return 0.into();
+}
+
+unsafe extern "C" fn ike_specials_exec(fighter: &mut L2CFighterCommon) -> L2CValue {
+    let situation_kind = StatusModule::situation_kind(fighter.module_accessor);
+    if situation_kind == *SITUATION_KIND_AIR {
+        KineticModule::enable_energy(fighter.module_accessor, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY);
+        let air_accel_y = WorkModule::get_param_float(fighter.module_accessor, hash40("air_accel_y"), 0) * -1.0;
+        let air_speed_y_stable = WorkModule::get_param_float(fighter.module_accessor, hash40("air_speed_y_stable"), 0);
+        sv_kinetic_energy!(set_accel, fighter, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY, air_accel_y);
+        sv_kinetic_energy!(set_limit_speed, fighter, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY, air_speed_y_stable);
+    }
+    return 0.into();
+}
+
+unsafe extern "C" fn ike_specials_init(_fighter: &mut L2CFighterCommon) -> L2CValue {
+    return 0.into();
+}
+
 unsafe extern "C" fn ike_specials_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     let shortaxe_cooldown = WorkModule::get_int(fighter.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_INT_SHORTAXE_COOLDOWN);
     if shortaxe_cooldown == 0 {
@@ -64,6 +84,9 @@ unsafe extern "C" fn ike_specials_main_loop(fighter: &mut L2CFighterCommon) -> L
             let status_frame = fighter.global_table[STATUS_FRAME].get_f32();
             if status_frame == 0.0 {
                 MotionModule::change_motion(fighter.module_accessor, Hash40::new("special_s"), 0.0, 1.0, false, 0.0, false, false);
+            } else if MotionModule::frame(fighter.module_accessor) > SPECIAL_S_LANDING_CUTOFF_FRAME {
+                fighter.change_status(FIGHTER_STATUS_KIND_LANDING.into(), false.into());
+                return 1.into();
             } else {
                 MotionModule::change_motion_inherit_frame(fighter.module_accessor, Hash40::new("special_s"), -1.0, 1.0, 0.0, false, false);
             }
@@ -118,6 +141,9 @@ pub fn install() {
     Agent::new("ike")
         .set_costume(marked_costumes())
         .status(Pre, *FIGHTER_STATUS_KIND_SPECIAL_S, ike_specials_pre)
+        .status(Exit, *FIGHTER_STATUS_KIND_SPECIAL_S, ike_specials_exit)
+        .status(Exec, *FIGHTER_STATUS_KIND_SPECIAL_S, ike_specials_exec)
+        .status(Init, *FIGHTER_STATUS_KIND_SPECIAL_S, ike_specials_init)
         .status(Main, *FIGHTER_STATUS_KIND_SPECIAL_S, ike_specials_main)
         .status(End, *FIGHTER_STATUS_KIND_SPECIAL_S, ike_specials_end)
         .game_acmd("game_specials", ike_game_specials, Default)
