@@ -8,15 +8,38 @@ pub const ATTACK_S4_CHARGE_TRAVEL_MUL: f32 = 1.0;       // Additional distance t
 pub const SPECIAL_S_LANDING_CUTOFF_FRAME: f32 = 58.0;   // 
 
 // Shortaxe
-pub const SPECIAL_S_SHORTAXE_COOLDOWN: i32 = 180;   // Shortaxe cooldown frames
-pub const SHORTAXE_LIFE: i32 = 120;                 // Life
-pub const SHORTAXE_SPEED_X: f32 = 2.4;              // Initial speed x
-pub const SHORTAXE_BRAKE_X: f32 = 0.02;             // Air friction x
-pub const SHORTAXE_SPEED_Y: f32 = 1.2;              // Initial speed y
-pub const SHORTAXE_SPEED_Y_STICK_MUL: f32 = 0.5;    // Extra speed y from stick: (stick_y * this) + SHORTAXE_SPEED_Y
-pub const SHORTAXE_ACCEL_Y: f32 = -0.04;            // Gravity
+pub const SHORTAXE_LIFE: i32 = 120;                 // Life (in flight)
+pub const SHORTAXE_THROW_OFFSET_Y: f32 = 4.0;       // Y offset between being held and thrown
+pub const SHORTAXE_ARC_STICK_HALF: f32 = 0.3;       // Stick y to use half up / half down arc
+pub const SHORTAXE_ARC_STICK_FULL: f32 = 0.75;      // Stick y to use full up / full down arc
+pub const SHORTAXE_N_SPEED_X: f32 = 2.4;            // Neutral arc
+pub const SHORTAXE_N_SPEED_Y: f32 = 0.4;            
+pub const SHORTAXE_N_GRAVITY: f32 = -0.015;         
+pub const SHORTAXE_HI_SPEED_X: f32 = 1.7;           // Up arc
+pub const SHORTAXE_HI_SPEED_Y: f32 = 1.4;           
+pub const SHORTAXE_HI_GRAVITY: f32 = -0.05;         
+pub const SHORTAXE_HI_HALF_SPEED_X: f32 = 2.05;     // Half-up arc
+pub const SHORTAXE_HI_HALF_SPEED_Y: f32 = 0.9;      
+pub const SHORTAXE_HI_HALF_GRAVITY: f32 = -0.027;   
+pub const SHORTAXE_LW_SPEED_X: f32 = 1.4;           // Down arc
+pub const SHORTAXE_LW_SPEED_Y: f32 = -0.2;          
+pub const SHORTAXE_LW_GRAVITY: f32 = -0.01;         
+pub const SHORTAXE_LW_HALF_SPEED_X: f32 = 1.9;      // Half-down arc
+pub const SHORTAXE_LW_HALF_SPEED_Y: f32 = 0.1;
+pub const SHORTAXE_LW_HALF_GRAVITY: f32 = -0.0125;
+pub const SHORTAXE_BRAKE_X: f32 = 0.015;            // Air friction x
 pub const SHORTAXE_SPEED_MAX_Y: f32 = 2.0;          // Terminal velocity
-pub const SHORTAXE_ROT_SPEED: f32 = 30.0;           // Degrees of spin per frame
+pub const SHORTAXE_ROT_SPEED: f32 = 33.0;           // Degrees of spin per frame (don't change, matches effect)
+pub const SHORTAXE_PLANTED_LIFE: i32 = 180;         // Life (after planted)
+pub const SHORTAXE_PLANTED_REHIT_FRAME: i32 = 60;   // Rehit
+pub const SHORTAXE_PLANTED_LEAN_MIN: i32 = -5;      // Range of angles (deg) the planted axe can land in
+pub const SHORTAXE_PLANTED_LEAN_MAX: i32 = 32;      // ^
+pub const SHORTAXE_PLANTED_DAMAGE: f32 = 4.0;       // Planted damage
+pub const SHORTAXE_PLANTED_ANGLE: u64 = 80;         // Planted hitbox angle
+pub const SHORTAXE_PLANTED_KBG: i32 = 40;           // Planted hitbox knockback growth
+pub const SHORTAXE_PLANTED_BKB: i32 = 30;           // Planted hitbox base knockback
+pub const SHORTAXE_PLANTED_SIZE: f32 = 3.0;         // Planted hitbox size
+pub const SHORTAXE_HELD_GRIP_OFFSET: f32 = 3.0;     // Held axe offset (for moving grip further down)
 
 // Params
 pub const PARAM_WALK_ACCEL_MUL: f32 = 0.21;

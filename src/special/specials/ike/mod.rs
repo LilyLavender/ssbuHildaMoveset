@@ -50,10 +50,9 @@ unsafe extern "C" fn ike_specials_init(_fighter: &mut L2CFighterCommon) -> L2CVa
 }
 
 unsafe extern "C" fn ike_specials_main(fighter: &mut L2CFighterCommon) -> L2CValue {
-    let shortaxe_cooldown = WorkModule::get_int(fighter.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_INT_SHORTAXE_COOLDOWN);
-    if shortaxe_cooldown == 0 {
+    // Summon axe if one doesn't exist
+    if !shortaxe::ike_shortaxe_is_exist(fighter.module_accessor) {
         WorkModule::on_flag(fighter.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SUMMON_SHORTAXE);
-        WorkModule::set_int(fighter.module_accessor, SPECIAL_S_SHORTAXE_COOLDOWN, FIGHTER_IKE_INSTANCE_WORK_ID_INT_SHORTAXE_COOLDOWN);
     }
     PostureModule::set_stick_lr(fighter.module_accessor, 0.0);
     PostureModule::update_rot_y_lr(fighter.module_accessor);
@@ -111,21 +110,35 @@ unsafe extern "C" fn ike_specials_main_loop(fighter: &mut L2CFighterCommon) -> L
 
 unsafe extern "C" fn ike_specials_end(fighter: &mut L2CFighterCommon) -> L2CValue {
     WorkModule::off_flag(fighter.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SUMMON_SHORTAXE);
+    if WorkModule::is_flag(fighter.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SHORTAXE_HELD) {
+        WorkModule::off_flag(fighter.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SHORTAXE_HELD);
+        ArticleModule::remove_exist(fighter.module_accessor, FIGHTER_IKE_GENERATE_ARTICLE_SHORTAXE, smash::app::ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL));
+    }
+    VisibilityModule::set_int64(fighter.module_accessor, hash40("sword"), hash40("sword_normal"));
     return 0.into();
 }
 
 // ACMD
 unsafe extern "C" fn ike_game_specials(agent: &mut L2CAgentBase) {
-    frame(agent.lua_state_agent, 15.0);
+    frame(agent.lua_state_agent, 1.0);
     if macros::is_excute(agent) {
+        VisibilityModule::set_int64(agent.module_accessor, hash40("sword"), hash40("sword_hide"));
         if WorkModule::is_flag(agent.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SUMMON_SHORTAXE) {
             ArticleModule::generate_article(agent.module_accessor, FIGHTER_IKE_GENERATE_ARTICLE_SHORTAXE, false, -1);
+            WorkModule::on_flag(agent.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SHORTAXE_HELD);
+        }
+    }
+    frame(agent.lua_state_agent, 18.0);
+    if macros::is_excute(agent) {
+        if WorkModule::is_flag(agent.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SHORTAXE_HELD) {
+            WorkModule::off_flag(agent.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SHORTAXE_HELD);
+            ArticleModule::change_status(agent.module_accessor, FIGHTER_IKE_GENERATE_ARTICLE_SHORTAXE, shortaxe::SHORTAXE_STATUS_KIND_FLY, smash::app::ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL));
         }
     }
 }
 
 unsafe extern "C" fn ike_effect_specials(agent: &mut L2CAgentBase) {
-    frame(agent.lua_state_agent, 15.0);
+    frame(agent.lua_state_agent, 18.0);
     if macros::is_excute(agent) {
         if !WorkModule::is_flag(agent.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SUMMON_SHORTAXE) {
             macros::EFFECT(agent, Hash40::new("sys_misfire"), Hash40::new("top"), 12, 10, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);

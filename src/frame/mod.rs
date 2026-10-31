@@ -3,12 +3,6 @@ use super::*;
 unsafe extern "C" fn ike_frame(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
 
-    // Shortaxe cooldown
-    let shortaxe_cooldown = WorkModule::get_int(boma, FIGHTER_IKE_INSTANCE_WORK_ID_INT_SHORTAXE_COOLDOWN);
-    if shortaxe_cooldown > 0 {
-        WorkModule::dec_int(boma, FIGHTER_IKE_INSTANCE_WORK_ID_INT_SHORTAXE_COOLDOWN);
-    }
-
     // Handle charging smash attacks
     let status_kind = StatusModule::status_kind(boma);
     let is_smash_start = [*FIGHTER_STATUS_KIND_ATTACK_S4_START, *FIGHTER_STATUS_KIND_ATTACK_HI4_START, *FIGHTER_STATUS_KIND_ATTACK_LW4_START].contains(&status_kind);
