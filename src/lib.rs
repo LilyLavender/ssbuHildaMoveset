@@ -27,6 +27,9 @@ pub static mut FIGHTER_IKE_GENERATE_ARTICLE_SHORTAXE : i32 = -1;
 pub static mut WEAPON_KIND_IKE_SHORTAXE : i32 = -1;
 pub const FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SUMMON_SHORTAXE : i32 = 0x200000E3;
 pub const FIGHTER_IKE_INSTANCE_WORK_ID_INT_SHORTAXE_COOLDOWN : i32 = 0x100000C0;
+pub const FIGHTER_IKE_INSTANCE_WORK_ID_INT_SMASH_CHARGE_FRAME : i32 = 0x100000C1;
+pub const FIGHTER_IKE_INSTANCE_WORK_ID_FLOAT_ATTACK4_ARMOR_DAMAGE_START : i32 = 0x4C;
+pub const FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_ATTACK4_CRIT_ZOOM : i32 = 0x200000E4;
 
 pub static mut MARKED_COLORS: [bool; 256] = [false; 256];
 
@@ -321,6 +324,7 @@ mod grounded;
 mod smashes;
 mod special;
 mod frame;
+mod hooks;
 mod variables;
 
 #[skyline::main(name = "hilda_moveset")]
@@ -339,6 +343,8 @@ pub fn main() {
 
         arcrop_register_event_callback(arcropolis_api::Event::ModFilesystemMounted, mods_mounted);
     }
+
+    hooks::install();
 
     unsafe {
         let shortaxe = smashline::clone_weapon("ike", "shortaxe", *WEAPON_KIND_KOOPAJR_CANNONBALL, false);

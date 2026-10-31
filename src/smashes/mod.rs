@@ -1,6 +1,10 @@
 use super::*;
 
 unsafe extern "C" fn ike_game_attacklw4(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 1.0);
+    if macros::is_excute(agent) {
+        ike_game_attackall4_armor_start(agent);
+    }
     frame(agent.lua_state_agent, 3.0);
     execute(agent.lua_state_agent, 3.0);
     if macros::is_excute(agent) {
@@ -8,7 +12,7 @@ unsafe extern "C" fn ike_game_attacklw4(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 4.0);
     if macros::is_excute(agent) {
-        ike_game_attackall4_helper(agent);
+        ike_game_attackall4_armor_apply(agent);
     }
     frame(agent.lua_state_agent, 5.0);
     macros::FT_MOTION_RATE(agent, 1.3);
@@ -16,6 +20,7 @@ unsafe extern "C" fn ike_game_attacklw4(agent: &mut L2CAgentBase) {
     macros::FT_MOTION_RATE(agent, 1.0);
     frame(agent.lua_state_agent, 16.0);
     if macros::is_excute(agent) {
+        ike_game_attackall4_crit_check(agent);
         macros::ATTACK(agent, 0, 0, Hash40::new("top"), 18.0, 63, 66, 0, 74, 3.7, 0.0, 3.5, 12.0, None, None, None, 1.4, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 8, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_IKE, *ATTACK_REGION_OBJECT);
         macros::ATTACK(agent, 1, 0, Hash40::new("haver"), 18.0, 63, 66, 0, 74, 4.8, 0.0, 13.0, 1.0, None, None, None, 1.4, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 8, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_IKE, *ATTACK_REGION_OBJECT);
     }
@@ -30,6 +35,8 @@ unsafe extern "C" fn ike_game_attacklw4(agent: &mut L2CAgentBase) {
     }
     wait(agent.lua_state_agent, 3.0);
     if macros::is_excute(agent) {
+        ike_game_attackall4_armor_off(agent);
+        ike_game_attackall4_crit_off(agent);
         AttackModule::clear_all(agent.module_accessor);
     }
 }
@@ -66,28 +73,61 @@ unsafe extern "C" fn ike_effect_attacklw4charge(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn ike_game_attackall4_helper(agent: &mut L2CAgentBase) {
-    if smash::app::sv_math::rand(hash40("agent"), 100) < ATTACK4_ARMOR_CHANCE {
-        damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_DAMAGE_POWER, ATTACK4_ARMOR_DAMAGE);
+// Armor helpers
+unsafe extern "C" fn ike_game_attackall4_armor_apply(agent: &mut L2CAgentBase) {
+    damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_DAMAGE_POWER, ATTACK4_ARMOR_DAMAGE);
+}
+
+unsafe extern "C" fn ike_game_attackall4_armor_start(agent: &mut L2CAgentBase) {
+    ike_game_attackall4_armor_apply(agent);
+    let damage = DamageModule::damage(agent.module_accessor, 0);
+    WorkModule::set_float(agent.module_accessor, damage, FIGHTER_IKE_INSTANCE_WORK_ID_FLOAT_ATTACK4_ARMOR_DAMAGE_START);
+}
+
+unsafe extern "C" fn ike_game_attackall4_armor_off(agent: &mut L2CAgentBase) {
+    damage!(agent, *MA_MSC_DAMAGE_DAMAGE_NO_REACTION, *DAMAGE_NO_REACTION_MODE_NORMAL, 0);
+}
+
+unsafe extern "C" fn ike_game_attackall4_crit_check(agent: &mut L2CAgentBase) {
+    let damage_start = WorkModule::get_float(agent.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLOAT_ATTACK4_ARMOR_DAMAGE_START);
+    if DamageModule::damage(agent.module_accessor, 0) > damage_start + 0.01 {
+        AttackModule::set_is_critical_attack(agent.module_accessor, true);
+        AttackModule::set_critical_attack_damage_mul(agent.module_accessor, ATTACK4_CRIT_DAMAGE_MUL);
+        AttackModule::set_critical_attack_reaction_mul(agent.module_accessor, 1.0);
+        WorkModule::on_flag(agent.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_ATTACK4_CRIT_ZOOM);
         macros::EFFECT(agent, Hash40::new("ike_goneril_popup"), Hash40::new("haver"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
     }
 }
 
+unsafe extern "C" fn ike_game_attackall4_crit_off(agent: &mut L2CAgentBase) {
+    AttackModule::set_is_critical_attack(agent.module_accessor, false);
+    WorkModule::off_flag(agent.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_ATTACK4_CRIT_ZOOM);
+}
+
 unsafe extern "C" fn ike_game_attackhi4(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 10.0);
+    if macros::is_excute(agent) {
+        ike_game_attackall4_armor_start(agent);
+    }
     frame(agent.lua_state_agent, 12.0);
     if macros::is_excute(agent) {
         WorkModule::on_flag(agent.module_accessor, *FIGHTER_STATUS_ATTACK_FLAG_START_SMASH_HOLD);
     }
     frame(agent.lua_state_agent, 13.0);
     if macros::is_excute(agent) {
-        ike_game_attackall4_helper(agent);
+        ike_game_attackall4_armor_apply(agent);
     }
     frame(agent.lua_state_agent, 25.0);
     if macros::is_excute(agent) {
+        ike_game_attackall4_crit_check(agent);
         macros::ATTACK(agent, 0, 0, Hash40::new("sword"), 14.0, 82, 90, 0, 49, 5.0, 0.0, 0.0, -2.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_LL, *COLLISION_SOUND_ATTR_IKE, *ATTACK_REGION_SWORD);
         macros::ATTACK(agent, 1, 0, Hash40::new("sword"), 14.0, 75, 90, 0, 49, 5.0, 0.0, 4.0, -2.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_LL, *COLLISION_SOUND_ATTR_IKE, *ATTACK_REGION_SWORD);
         macros::ATTACK(agent, 2, 0, Hash40::new("sword"), 14.0, 70, 90, 0, 49, 5.0, 0.0, 7.5, -2.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_LL, *COLLISION_SOUND_ATTR_IKE, *ATTACK_REGION_SWORD);
         macros::ATTACK(agent, 3, 0, Hash40::new("sword"), 14.0, 65, 90, 0, 49, 5.0, 0.0, 11.0, 0.0, None, None, None, 1.0, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_POS, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_LL, *COLLISION_SOUND_ATTR_IKE, *ATTACK_REGION_SWORD);
+    }
+    frame(agent.lua_state_agent, 28.0);
+    if macros::is_excute(agent) {
+        ike_game_attackall4_armor_off(agent);
     }
     frame(agent.lua_state_agent, 30.0);
     if macros::is_excute(agent) {
@@ -98,23 +138,29 @@ unsafe extern "C" fn ike_game_attackhi4(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 32.0);
     if macros::is_excute(agent) {
+        ike_game_attackall4_crit_off(agent);
         AttackModule::clear_all(agent.module_accessor);
     }
 }
 
 unsafe extern "C" fn ike_game_attacks4(agent: &mut L2CAgentBase) {
     macros::FT_MOTION_RATE(agent, 0.6);
+    frame(agent.lua_state_agent, 13.0);
+    if macros::is_excute(agent) {
+        ike_game_attackall4_armor_start(agent);
+    }
     frame(agent.lua_state_agent, 15.0);
     macros::FT_MOTION_RATE(agent, 1.0);
     if macros::is_excute(agent) {
         WorkModule::on_flag(agent.module_accessor, *FIGHTER_STATUS_ATTACK_FLAG_START_SMASH_HOLD);
     }
-    frame(agent.lua_state_agent, 17.0);
+    frame(agent.lua_state_agent, 16.0);
     if macros::is_excute(agent) {
-        ike_game_attackall4_helper(agent);
+        ike_game_attackall4_armor_apply(agent);
     }
     frame(agent.lua_state_agent, 23.0);
     if macros::is_excute(agent) {
+        ike_game_attackall4_crit_check(agent);
         macros::ATTACK(agent, 4, 0, Hash40::new("top"), 16.5, 45, 35, 0, 85, 5.0, 0.0, 5.0, 9.5, Some(0.0), Some(10.0), Some(9.5), 0.6, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_normal"), *ATTACK_SOUND_LEVEL_M, *COLLISION_SOUND_ATTR_KICK, *ATTACK_REGION_OBJECT);
     }
     frame(agent.lua_state_agent, 24.0);
@@ -133,8 +179,13 @@ unsafe extern "C" fn ike_game_attacks4(agent: &mut L2CAgentBase) {
         macros::ATTACK(agent, 5, 0, Hash40::new("top"), 20.5, 59, 40, 0, 115, 5.5, 0.0, 6.0, 22.0, Some(0.0), Some(21.0), Some(22.0), 1.3, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_CUTUP, *ATTACK_REGION_OBJECT);
         macros::ATTACK(agent, 6, 0, Hash40::new("top"), 20.5, 59, 40, 0, 115, 2.0, 0.0, 8.5, 28.0, Some(0.0), Some(18.5), Some(28.0), 1.3, 1.0, *ATTACK_SETOFF_KIND_ON, *ATTACK_LR_CHECK_F, false, 0, 0.0, 0, false, false, false, false, true, *COLLISION_SITUATION_MASK_GA, *COLLISION_CATEGORY_MASK_ALL, *COLLISION_PART_MASK_ALL, false, Hash40::new("collision_attr_cutup"), *ATTACK_SOUND_LEVEL_L, *COLLISION_SOUND_ATTR_CUTUP, *ATTACK_REGION_OBJECT);
     }
+    frame(agent.lua_state_agent, 26.0);
+    if macros::is_excute(agent) {
+        ike_game_attackall4_armor_off(agent);
+    }
     frame(agent.lua_state_agent, 28.0);
     if macros::is_excute(agent) {
+        ike_game_attackall4_crit_off(agent);
         AttackModule::clear_all(agent.module_accessor);
     }
 }

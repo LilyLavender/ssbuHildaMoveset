@@ -1,8 +1,10 @@
 use super::*;
 
 // Hilda
-pub const ATTACK4_ARMOR_CHANCE: i32 = 30;               // % chance of armor applying to smash attacks
 pub const ATTACK4_ARMOR_DAMAGE: f32 = 20.0;             // Damage smash attack armor can take
+pub const ATTACK4_CRIT_DAMAGE_MUL: f32 = 1.25;          // Damage multiplier for smash attacks absorbing a hit
+pub const ATTACK4_CHARGE_MAX_FRAME: f32 = 60.0;         // Amount of frames to charge smash attacks for to count as a full charge
+pub const ATTACK_S4_CHARGE_TRAVEL_MUL: f32 = 1.0;       // Additional distance to travel at a full charge of fsmash (as a percentage)
 pub const SPECIAL_S_LANDING_CUTOFF_FRAME: f32 = 58.0;   // 
 
 // Shortaxe
