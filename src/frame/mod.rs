@@ -4,8 +4,11 @@ unsafe extern "C" fn ike_frame(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
     let status_kind = StatusModule::status_kind(boma);
 
-    // Hide Freikugel during shield
-    let is_guard = [*FIGHTER_STATUS_KIND_GUARD_ON, *FIGHTER_STATUS_KIND_GUARD, *FIGHTER_STATUS_KIND_GUARD_OFF, *FIGHTER_STATUS_KIND_GUARD_DAMAGE].contains(&status_kind);
+    // Hide Freikugel during shield and special fall
+    let is_guard = [
+        *FIGHTER_STATUS_KIND_GUARD_ON, *FIGHTER_STATUS_KIND_GUARD, *FIGHTER_STATUS_KIND_GUARD_OFF, *FIGHTER_STATUS_KIND_GUARD_DAMAGE,
+        *FIGHTER_STATUS_KIND_FALL_SPECIAL, *FIGHTER_STATUS_KIND_LANDING_FALL_SPECIAL,
+    ].contains(&status_kind);
     let hidden_for_guard = WorkModule::is_flag(boma, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SWORD_HIDDEN_GUARD);
     if is_guard && !hidden_for_guard {
         VisibilityModule::set_int64(boma, hash40("sword"), hash40("sword_hide"));
@@ -22,7 +25,7 @@ unsafe extern "C" fn ike_frame(fighter: &mut L2CFighterCommon) {
         *FIGHTER_STATUS_KIND_ATTACK_S4_START, *FIGHTER_STATUS_KIND_ATTACK_S4_HOLD, *FIGHTER_STATUS_KIND_ATTACK_S4,
         *FIGHTER_STATUS_KIND_ATTACK_HI4_START, *FIGHTER_STATUS_KIND_ATTACK_HI4_HOLD, *FIGHTER_STATUS_KIND_ATTACK_HI4,
         *FIGHTER_STATUS_KIND_ATTACK_LW4_START, *FIGHTER_STATUS_KIND_ATTACK_LW4_HOLD, *FIGHTER_STATUS_KIND_ATTACK_LW4,
-        *FIGHTER_STATUS_KIND_ATTACK_AIR, *FIGHTER_STATUS_KIND_SPECIAL_N, *FIGHTER_STATUS_KIND_SPECIAL_HI, *FIGHTER_STATUS_KIND_SPECIAL_LW,
+        *FIGHTER_STATUS_KIND_ATTACK_AIR, *FIGHTER_STATUS_KIND_SPECIAL_N, *FIGHTER_STATUS_KIND_SPECIAL_HI, *FIGHTER_IKE_STATUS_KIND_SPECIAL_HI_2, *FIGHTER_STATUS_KIND_SPECIAL_LW,
     ].contains(&status_kind);
     let mut glow = false;
     if is_swing {
@@ -47,6 +50,11 @@ unsafe extern "C" fn ike_frame(fighter: &mut L2CFighterCommon) {
         WorkModule::set_int(boma, 0, FIGHTER_IKE_INSTANCE_WORK_ID_INT_AXE_GLOW_HOLD);
     }
     ModelModule::set_mesh_visibility(boma, Hash40::new("ike_axeglow"), glow);
+
+    // Tilt model to avoid issues with jittering
+    if special::specialhi::ike_lightning_is_rushing(fighter) {
+        special::specialhi::ike_lightning_apply_tilt(boma);
+    }
 
     // Handle charging smash attacks
     let is_smash_start = [*FIGHTER_STATUS_KIND_ATTACK_S4_START, *FIGHTER_STATUS_KIND_ATTACK_HI4_START, *FIGHTER_STATUS_KIND_ATTACK_LW4_START].contains(&status_kind);
