@@ -2,9 +2,53 @@ use super::*;
 
 unsafe extern "C" fn ike_frame(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
+    let status_kind = StatusModule::status_kind(boma);
+
+    // Hide Freikugel during shield
+    let is_guard = [*FIGHTER_STATUS_KIND_GUARD_ON, *FIGHTER_STATUS_KIND_GUARD, *FIGHTER_STATUS_KIND_GUARD_OFF, *FIGHTER_STATUS_KIND_GUARD_DAMAGE].contains(&status_kind);
+    let hidden_for_guard = WorkModule::is_flag(boma, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SWORD_HIDDEN_GUARD);
+    if is_guard && !hidden_for_guard {
+        VisibilityModule::set_int64(boma, hash40("sword"), hash40("sword_hide"));
+        WorkModule::on_flag(boma, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SWORD_HIDDEN_GUARD);
+    } else if !is_guard && hidden_for_guard {
+        VisibilityModule::set_int64(boma, hash40("sword"), hash40("sword_normal"));
+        WorkModule::off_flag(boma, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SWORD_HIDDEN_GUARD);
+    }
+
+    // Handle axe glow
+    let is_swing = [
+        *FIGHTER_STATUS_KIND_ATTACK, *FIGHTER_STATUS_KIND_ATTACK_100, *FIGHTER_STATUS_KIND_ATTACK_DASH,
+        *FIGHTER_STATUS_KIND_ATTACK_S3, *FIGHTER_STATUS_KIND_ATTACK_HI3, *FIGHTER_STATUS_KIND_ATTACK_LW3,
+        *FIGHTER_STATUS_KIND_ATTACK_S4_START, *FIGHTER_STATUS_KIND_ATTACK_S4_HOLD, *FIGHTER_STATUS_KIND_ATTACK_S4,
+        *FIGHTER_STATUS_KIND_ATTACK_HI4_START, *FIGHTER_STATUS_KIND_ATTACK_HI4_HOLD, *FIGHTER_STATUS_KIND_ATTACK_HI4,
+        *FIGHTER_STATUS_KIND_ATTACK_LW4_START, *FIGHTER_STATUS_KIND_ATTACK_LW4_HOLD, *FIGHTER_STATUS_KIND_ATTACK_LW4,
+        *FIGHTER_STATUS_KIND_ATTACK_AIR, *FIGHTER_STATUS_KIND_SPECIAL_N, *FIGHTER_STATUS_KIND_SPECIAL_HI, *FIGHTER_STATUS_KIND_SPECIAL_LW,
+    ].contains(&status_kind);
+    let mut glow = false;
+    if is_swing {
+        // Reset on new attack
+        if fighter.global_table[STATUS_FRAME].get_f32() == 0.0 {
+            WorkModule::off_flag(boma, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_AXE_GLOW_HIT_SEEN);
+            WorkModule::set_int(boma, 0, FIGHTER_IKE_INSTANCE_WORK_ID_INT_AXE_GLOW_HOLD);
+        }
+        // Spawn new mesh
+        if AttackModule::is_attack_occur(boma) {
+            WorkModule::on_flag(boma, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_AXE_GLOW_HIT_SEEN);
+            WorkModule::set_int(boma, AXE_GLOW_HOLD_FRAMES, FIGHTER_IKE_INSTANCE_WORK_ID_INT_AXE_GLOW_HOLD);
+            glow = true;
+        } else if !WorkModule::is_flag(boma, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_AXE_GLOW_HIT_SEEN) {
+            glow = true;
+        } else if WorkModule::get_int(boma, FIGHTER_IKE_INSTANCE_WORK_ID_INT_AXE_GLOW_HOLD) > 0 {
+            WorkModule::dec_int(boma, FIGHTER_IKE_INSTANCE_WORK_ID_INT_AXE_GLOW_HOLD);
+            glow = true;
+        }
+    } else {
+        WorkModule::off_flag(boma, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_AXE_GLOW_HIT_SEEN);
+        WorkModule::set_int(boma, 0, FIGHTER_IKE_INSTANCE_WORK_ID_INT_AXE_GLOW_HOLD);
+    }
+    ModelModule::set_mesh_visibility(boma, Hash40::new("ike_axeglow"), glow);
 
     // Handle charging smash attacks
-    let status_kind = StatusModule::status_kind(boma);
     let is_smash_start = [*FIGHTER_STATUS_KIND_ATTACK_S4_START, *FIGHTER_STATUS_KIND_ATTACK_HI4_START, *FIGHTER_STATUS_KIND_ATTACK_LW4_START].contains(&status_kind);
     let is_smash_hold = [*FIGHTER_STATUS_KIND_ATTACK_S4_HOLD, *FIGHTER_STATUS_KIND_ATTACK_HI4_HOLD, *FIGHTER_STATUS_KIND_ATTACK_LW4_HOLD].contains(&status_kind);
     let is_smash_attack = [*FIGHTER_STATUS_KIND_ATTACK_S4, *FIGHTER_STATUS_KIND_ATTACK_HI4, *FIGHTER_STATUS_KIND_ATTACK_LW4].contains(&status_kind);
