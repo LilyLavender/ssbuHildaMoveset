@@ -104,7 +104,10 @@ unsafe fn ike_shortaxe_follow_hand(weapon: &mut L2CWeaponCommon) {
 
 // Remove shortaxe
 unsafe fn ike_shortaxe_vanish(weapon: &mut L2CWeaponCommon) {
-    macros::EFFECT(weapon, Hash40::new("sys_misfire"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, 0, 0, false);
+    let owner_boma = ike_shortaxe_owner_boma(weapon);
+    let pos = *PostureModule::pos(weapon.module_accessor);
+    let rot = Vector3f { x: 0.0, y: 0.0, z: 0.0 };
+    EffectModule::req(owner_boma, Hash40::new("sys_misfire"), &pos, &rot, 1.2, 0, -1, false, 0);
     notify_event_msc_cmd!(weapon, Hash40::new("wn_msc_cmd_self_wn_remove"));
 }
 
@@ -119,6 +122,7 @@ unsafe fn ike_shortaxe_plant(weapon: &mut L2CWeaponCommon, surface_angle: f32) {
     sv_kinetic_energy!(set_speed, weapon, *WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, 0.0, 0.0);
     macros::EFFECT_OFF_KIND(weapon, Hash40::new("ike_axe_blur"), false, true);
     macros::EFFECT(weapon, Hash40::new("sys_landing_smoke"), Hash40::new("top"), 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
+    macros::PLAY_SE(weapon, Hash40::new("se_common_sword_hit_m"));
     ike_shortaxe_planted_attack(weapon);
 }
 
@@ -170,6 +174,7 @@ unsafe extern "C" fn ike_shortaxe_fly_main(weapon: &mut L2CWeaponCommon) -> L2CV
     let launch_x = speed_x * PostureModule::lr(weapon.module_accessor);
     sv_kinetic_energy!(set_speed, weapon, *WEAPON_KINETIC_ENERGY_RESERVE_ID_NORMAL, launch_x, speed_y);
     MotionModule::change_motion(weapon.module_accessor, Hash40::new("fly"), 0.0, 1.0, false, 0.0, false, false);
+    macros::PLAY_SE(weapon, Hash40::new("se_common_swing_09"));
     weapon.fastshift(L2CValue::Ptr(ike_shortaxe_fly_main_loop as *const () as _))
 }
 

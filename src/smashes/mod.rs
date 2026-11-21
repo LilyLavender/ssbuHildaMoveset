@@ -230,13 +230,13 @@ unsafe extern "C" fn ike_sound_attacks4(agent: &mut L2CAgentBase) {
     if macros::is_excute(agent) {
         macros::PLAY_SE(agent, Hash40::new("vc_ike_attack07"));
     }
-    frame(agent.lua_state_agent, 18.0);
+    frame(agent.lua_state_agent, 22.0);
     if macros::is_excute(agent) {
-        macros::PLAY_SE(agent, Hash40::new("se_master_special_s02"));
+        macros::PLAY_SE(agent, Hash40::new("se_ike_swing_ll"));
     }
-    frame(agent.lua_state_agent, 55.0);
+    frame(agent.lua_state_agent, 24.0);
     if macros::is_excute(agent) {
-        macros::PLAY_SE(agent, Hash40::new("se_master_cloth_m"));
+        macros::PLAY_SE(agent, Hash40::new("se_ike_attack_l"));
     }
 }
 
@@ -252,13 +252,16 @@ unsafe extern "C" fn ike_expression_attacks4(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 23.0);
     if macros::is_excute(agent) {
-        macros::QUAKE(agent, *CAMERA_QUAKE_KIND_S);
         macros::RUMBLE_HIT(agent, Hash40::new("rbkind_slashl"), 0);
         macros::RUMBLE_HIT(agent, Hash40::new("rbkind_slashl"), 1);
         macros::RUMBLE_HIT(agent, Hash40::new("rbkind_slashs"), 2);
         macros::RUMBLE_HIT(agent, Hash40::new("rbkind_slashs"), 3);
         macros::RUMBLE_HIT(agent, Hash40::new("rbkind_slashs"), 4);
         macros::RUMBLE_HIT(agent, Hash40::new("rbkind_slashl"), 5);
+    }
+    frame(agent.lua_state_agent, 24.0);
+    if macros::is_excute(agent) {
+        macros::QUAKE(agent, *CAMERA_QUAKE_KIND_M);
     }
 }
 

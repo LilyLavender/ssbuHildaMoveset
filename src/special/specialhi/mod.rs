@@ -370,6 +370,14 @@ unsafe extern "C" fn ike_effect_specialhi1(agent: &mut L2CAgentBase) {
     }
 }
 
+unsafe extern "C" fn ike_sound_specialhi1(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 1.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_STATUS(agent, Hash40::new("se_ike_special_n01"));
+        macros::PLAY_SE(agent, Hash40::new("se_common_electric_hit_s"));
+    }
+}
+
 unsafe extern "C" fn ike_game_specialhi2(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     if macros::is_excute(agent) {
@@ -415,8 +423,8 @@ pub fn install() {
         .game_acmd("game_specialairhi1", empty, Default)
         .effect_acmd("effect_specialhi1", ike_effect_specialhi1, Default)
         .effect_acmd("effect_specialairhi1", ike_effect_specialhi1, Default)
-        .sound_acmd("sound_specialhi1", empty, Default)
-        .sound_acmd("sound_specialairhi1", empty, Default)
+        .sound_acmd("sound_specialhi1", ike_sound_specialhi1, Default)
+        .sound_acmd("sound_specialairhi1", ike_sound_specialhi1, Default)
         .expression_acmd("expression_specialhi1", empty, Default)
         .expression_acmd("expression_specialairhi1", empty, Default)
         // Rush

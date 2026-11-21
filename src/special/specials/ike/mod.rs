@@ -146,7 +146,26 @@ unsafe extern "C" fn ike_effect_specials(agent: &mut L2CAgentBase) {
     }
 }
 
-unsafe extern "C" fn ike_sound_specials(_agent: &mut L2CAgentBase) {}
+unsafe extern "C" fn ike_sound_specials(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 12.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SEQUENCE(agent, Hash40::new("seq_ike_rnd_attack"));
+    }
+    frame(agent.lua_state_agent, 16.0);
+    if macros::is_excute(agent) {
+        if WorkModule::is_flag(agent.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SUMMON_SHORTAXE) {
+            macros::PLAY_SE(agent, Hash40::new("se_ike_swing_l"));
+        }
+    }
+    frame(agent.lua_state_agent, 18.0);
+    if macros::is_excute(agent) {
+        if WorkModule::is_flag(agent.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SUMMON_SHORTAXE) {
+            macros::PLAY_SE(agent, Hash40::new("se_common_throw_02"));
+        } else {
+            macros::PLAY_SE(agent, Hash40::new("se_common_swing_01"));
+        }
+    }
+}
 
 unsafe extern "C" fn ike_expression_specials(_agent: &mut L2CAgentBase) {}
 
