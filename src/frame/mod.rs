@@ -4,6 +4,8 @@ unsafe extern "C" fn ike_frame(fighter: &mut L2CFighterCommon) {
     let boma = fighter.module_accessor;
     let status_kind = StatusModule::status_kind(boma);
 
+    finalsmash::ike_final_hit_check(fighter);
+
     // Hide Freikugel during shield and special fall
     let is_guard = [
         *FIGHTER_STATUS_KIND_GUARD_ON, *FIGHTER_STATUS_KIND_GUARD, *FIGHTER_STATUS_KIND_GUARD_OFF, *FIGHTER_STATUS_KIND_GUARD_DAMAGE,
@@ -49,7 +51,8 @@ unsafe extern "C" fn ike_frame(fighter: &mut L2CFighterCommon) {
         WorkModule::off_flag(boma, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_AXE_GLOW_HIT_SEEN);
         WorkModule::set_int(boma, 0, FIGHTER_IKE_INSTANCE_WORK_ID_INT_AXE_GLOW_HOLD);
     }
-    ModelModule::set_mesh_visibility(boma, Hash40::new("ike_axeglow"), glow);
+    let is_final = [*FIGHTER_STATUS_KIND_FINAL, *FIGHTER_IKE_STATUS_KIND_FINAL_HIT].contains(&status_kind);
+    ModelModule::set_mesh_visibility(boma, Hash40::new("ike_axeglow"), glow || is_final);
 
     // Tilt model to avoid issues with jittering
     if special::specialhi::ike_lightning_is_rushing(fighter) {
@@ -78,7 +81,7 @@ unsafe extern "C" fn ike_frame(fighter: &mut L2CFighterCommon) {
     smash::app::lua_bind::FighterKineticEnergyMotion::set_speed_mul(kinetic_motion, speed_mul);
 
     // Cancel zoom at end of smash attack
-    if !is_smash_start && !is_smash_hold && !is_smash_attack {
+    if !is_smash_start && !is_smash_hold && !is_smash_attack && !is_final {
         if AttackModule::is_critical_attack(boma) {
             AttackModule::set_is_critical_attack(boma, false);
         }

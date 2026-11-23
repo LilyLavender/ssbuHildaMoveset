@@ -315,6 +315,7 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
     smashes::install();
     special::install();
     frame::install();
+    finalsmash::install();
 }
 
 pub unsafe fn is_hilda(boma: *mut BattleObjectModuleAccessor) -> bool {
@@ -337,6 +338,7 @@ mod grounded;
 mod smashes;
 mod special;
 mod frame;
+mod finalsmash;
 mod hooks;
 mod variables;
 

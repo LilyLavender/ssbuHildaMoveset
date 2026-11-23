@@ -1,12 +1,15 @@
 use super::*;
 
 // Hilda
-pub const ATTACK4_ARMOR_DAMAGE: f32 = 20.0;             // Damage smash attack armor can take
-pub const ATTACK4_CRIT_DAMAGE_MUL: f32 = 1.25;          // Damage multiplier for smash attacks absorbing a hit
-pub const ATTACK4_CHARGE_MAX_FRAME: f32 = 60.0;         // Amount of frames to charge smash attacks for to count as a full charge
-pub const ATTACK_S4_CHARGE_TRAVEL_MUL: f32 = 1.0;       // Additional distance to travel at a full charge of fsmash (as a percentage)
+pub const AXE_GLOW_HOLD_FRAMES: i32 = 4;    // Frames the axe glow stays on after the last hitbox of a swing
+// Smashes
+pub const ATTACK4_ARMOR_DAMAGE: f32 = 20.0;         // Damage smash attack armor can take
+pub const ATTACK4_CRIT_DAMAGE_MUL: f32 = 1.25;      // Damage multiplier for smash attacks absorbing a hit
+pub const ATTACK4_CHARGE_MAX_FRAME: f32 = 60.0;     // Amount of frames to charge smash attacks for to count as a full charge
+pub const ATTACK_S4_CHARGE_TRAVEL_MUL: f32 = 1.0;   // Additional distance to travel at a full charge of fsmash (as a percentage)
+// Special s
 pub const SPECIAL_S_LANDING_CUTOFF_FRAME: f32 = 58.0;   // 
-pub const AXE_GLOW_HOLD_FRAMES: i32 = 4;                // Frames the axe glow stays on after the last hitbox of a swing
+// Special hi
 pub const LIGHTNING_CHARGE_POSE_FRAME: f32 = 5.0;       // Motion frame of up b to freeze the charge on
 pub const LIGHTNING_CHARGE_MIN_FRAME: i32 = 10;         // Frame range to start up b after charging
 pub const LIGHTNING_CHARGE_MAX_FRAME: i32 = 45;         // ^
@@ -35,6 +38,10 @@ pub const LIGHTNING_RUSH_BKB: i32 = 60;                 // Rush hit base knockba
 pub const LIGHTNING_SPIKE_ANGLE: f32 = 30.0;            // Degrees below horizontal to count as a spike
 pub const LIGHTNING_SPIKE_DAMAGE_MUL: f32 = 0.85;       // Spike damage multiplier
 pub const LIGHTNING_SPIKE_KB_MUL: f32 = 0.8;            // Spike knockback multiplier
+// Final Smash
+pub const FINAL_SLAM_END_FRAME: f32 = 40.0;     // Motion frame of slam fs ends on
+pub const FINAL_WAVE_STEP_HEIGHT: f32 = 15.0;   // Max height shockwave is allowed to step to
+pub const FINAL_WAVE_AIR_DROP: f32 = 60.0;      // Distance below aerial final smash to place shockwave
 
 // Shortaxe
 pub const SHORTAXE_LIFE: i32 = 120;                 // Life (in flight)
