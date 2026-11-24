@@ -69,9 +69,9 @@ unsafe extern "C" fn ike_finalhit_main_loop(fighter: &mut L2CFighterCommon) -> L
 }
 
 unsafe extern "C" fn ike_finalhit_end(fighter: &mut L2CFighterCommon) -> L2CValue {
-    EffectModule::kill_kind(boma, Hash40::new("ike_lightning_charge"), true, true);
-    EffectModule::kill_kind(boma, Hash40::new("ike_lightning_body"), true, true);  
-    EffectModule::kill_kind(boma, Hash40::new("ike_lightning_axe"), true, true);   
+    EffectModule::kill_kind(fighter.module_accessor, Hash40::new("ike_lightning_charge"), true, true);
+    EffectModule::kill_kind(fighter.module_accessor, Hash40::new("ike_lightning_body"), true, true);  
+    EffectModule::kill_kind(fighter.module_accessor, Hash40::new("ike_lightning_axe"), true, true);   
     EffectModule::remove_screen(fighter.module_accessor, Hash40::new("bg_ike_final"), -1);
     smashline::original_status(End, fighter, *FIGHTER_IKE_STATUS_KIND_FINAL_HIT)(fighter)
 }
