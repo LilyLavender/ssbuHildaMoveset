@@ -135,12 +135,12 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
         exhibit_year: the_csk_collection_api::ShortType::Overwrite(2019), 
         exhibit_day_order: the_csk_collection_api::IntType::Overwrite(42001), 
         extra_flags: the_csk_collection_api::IntType::Overwrite(0), 
-        ext_skill_page_num: the_csk_collection_api::SignedByteType::Overwrite(0), 
+        ext_skill_page_num: the_csk_collection_api::SignedByteType::Overwrite(1), 
         skill_list_order: the_csk_collection_api::SignedByteType::Optional(Some(83)), 
         disp_order: the_csk_collection_api::SignedByteType::Optional(Some(83)), 
         save_no: the_csk_collection_api::SignedByteType::Overwrite(36), 
         chara_count: the_csk_collection_api::SignedByteType::Overwrite(1), 
-        is_img_ext_skill_page0: the_csk_collection_api::BoolType::Overwrite(false), 
+        is_img_ext_skill_page0: the_csk_collection_api::BoolType::Overwrite(true), 
         is_img_ext_skill_page1: the_csk_collection_api::BoolType::Overwrite(false), 
         is_img_ext_skill_page2: the_csk_collection_api::BoolType::Overwrite(false), 
         can_select: the_csk_collection_api::BoolType::Overwrite(true), 
@@ -310,6 +310,8 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
         ..std::default::Default::default()
     });
 
+    tips::add_tips();
+
     aerials::install();
     grounded::install();
     smashes::install();
@@ -341,6 +343,7 @@ mod frame;
 mod finalsmash;
 mod hooks;
 mod variables;
+mod tips;
 
 #[skyline::main(name = "hilda_moveset")]
 pub fn main() {
