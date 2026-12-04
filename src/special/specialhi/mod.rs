@@ -111,7 +111,6 @@ unsafe fn ike_lightning_rush_apply(fighter: &mut L2CFighterCommon, vx: f32, vy: 
     let boma = fighter.module_accessor;
     KineticModule::unable_energy(boma, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY);
     sv_kinetic_energy!(set_speed, fighter, *FIGHTER_KINETIC_ENERGY_ID_MOTION, vx, vy);
-    ike_lightning_apply_tilt(boma);
 }
 
 // Transition from end of rush to start of special fall (applies a little bit of momentum)

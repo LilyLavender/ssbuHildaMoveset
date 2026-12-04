@@ -54,11 +54,6 @@ unsafe extern "C" fn ike_frame(fighter: &mut L2CFighterCommon) {
     let is_final = [*FIGHTER_STATUS_KIND_FINAL, *FIGHTER_IKE_STATUS_KIND_FINAL_HIT].contains(&status_kind);
     ModelModule::set_mesh_visibility(boma, Hash40::new("ike_axeglow"), glow || is_final);
 
-    // Tilt model to avoid issues with jittering
-    if special::specialhi::ike_lightning_is_rushing(fighter) {
-        special::specialhi::ike_lightning_apply_tilt(boma);
-    }
-
     // Handle charging smash attacks
     let is_smash_start = [*FIGHTER_STATUS_KIND_ATTACK_S4_START, *FIGHTER_STATUS_KIND_ATTACK_HI4_START, *FIGHTER_STATUS_KIND_ATTACK_LW4_START].contains(&status_kind);
     let is_smash_hold = [*FIGHTER_STATUS_KIND_ATTACK_S4_HOLD, *FIGHTER_STATUS_KIND_ATTACK_HI4_HOLD, *FIGHTER_STATUS_KIND_ATTACK_LW4_HOLD].contains(&status_kind);
@@ -91,9 +86,18 @@ unsafe extern "C" fn ike_frame(fighter: &mut L2CFighterCommon) {
     }
 }
 
+// Tilt model to avoid jittering
+unsafe extern "C" fn ike_tilt(fighter: &mut L2CFighterCommon) {
+    if special::specialhi::ike_lightning_is_rushing(fighter) {
+        special::specialhi::ike_lightning_apply_tilt(fighter.module_accessor);
+    }
+}
+
 pub fn install() {
     Agent::new("ike")
         .set_costume(marked_costumes())
         .on_line(Main, ike_frame)
+        .on_line(Exec, ike_tilt)
+        .on_line(ExecStop, ike_tilt)
         .install();
 }
