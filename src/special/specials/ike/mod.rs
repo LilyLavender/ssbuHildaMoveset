@@ -112,7 +112,9 @@ unsafe extern "C" fn ike_specials_end(fighter: &mut L2CFighterCommon) -> L2CValu
     WorkModule::off_flag(fighter.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SUMMON_SHORTAXE);
     if WorkModule::is_flag(fighter.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SHORTAXE_HELD) {
         WorkModule::off_flag(fighter.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SHORTAXE_HELD);
-        ArticleModule::remove_exist(fighter.module_accessor, FIGHTER_IKE_GENERATE_ARTICLE_SHORTAXE, smash::app::ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL));
+        if let Some(shortaxe) = shortaxe_article_id() {
+            ArticleModule::remove_exist(fighter.module_accessor, shortaxe, smash::app::ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL));
+        }
     }
     VisibilityModule::set_int64(fighter.module_accessor, hash40("sword"), hash40("sword_normal"));
     return 0.into();
@@ -124,7 +126,9 @@ unsafe extern "C" fn ike_game_specials(agent: &mut L2CAgentBase) {
     if macros::is_excute(agent) {
         VisibilityModule::set_int64(agent.module_accessor, hash40("sword"), hash40("sword_hide"));
         if WorkModule::is_flag(agent.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SUMMON_SHORTAXE) {
-            ArticleModule::generate_article(agent.module_accessor, FIGHTER_IKE_GENERATE_ARTICLE_SHORTAXE, false, -1);
+            if let Some(shortaxe) = shortaxe_article_id() {
+                ArticleModule::generate_article(agent.module_accessor, shortaxe, false, -1);
+            }
             WorkModule::on_flag(agent.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SHORTAXE_HELD);
         }
     }
@@ -132,7 +136,9 @@ unsafe extern "C" fn ike_game_specials(agent: &mut L2CAgentBase) {
     if macros::is_excute(agent) {
         if WorkModule::is_flag(agent.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SHORTAXE_HELD) {
             WorkModule::off_flag(agent.module_accessor, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SHORTAXE_HELD);
-            ArticleModule::change_status(agent.module_accessor, FIGHTER_IKE_GENERATE_ARTICLE_SHORTAXE, shortaxe::SHORTAXE_STATUS_KIND_FLY, smash::app::ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL));
+            if let Some(shortaxe) = shortaxe_article_id() {
+                ArticleModule::change_status(agent.module_accessor, shortaxe, shortaxe::SHORTAXE_STATUS_KIND_FLY, smash::app::ArticleOperationTarget(*ARTICLE_OPE_TARGET_ALL));
+            }
         }
     }
 }
@@ -170,8 +176,7 @@ unsafe extern "C" fn ike_sound_specials(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn ike_expression_specials(_agent: &mut L2CAgentBase) {}
 
 pub fn install() {
-    Agent::new("ike")
-        .set_costume(marked_costumes())
+    Agent::new("hilda")
         .status(Pre, *FIGHTER_STATUS_KIND_SPECIAL_S, ike_specials_pre)
         .status(Exit, *FIGHTER_STATUS_KIND_SPECIAL_S, ike_specials_exit)
         .status(Exec, *FIGHTER_STATUS_KIND_SPECIAL_S, ike_specials_exec)

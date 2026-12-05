@@ -87,8 +87,7 @@ unsafe extern "C" fn ike_frame(fighter: &mut L2CFighterCommon) {
 }
 
 pub fn install() {
-    Agent::new("ike")
-        .set_costume(marked_costumes())
+    Agent::new("hilda")
         .on_line(Main, ike_frame)
         .install();
 }

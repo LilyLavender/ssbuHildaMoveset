@@ -272,8 +272,7 @@ unsafe extern "C" fn ike_expression_attackairlw(agent: &mut L2CAgentBase) {
 }
 
 pub fn install() {
-    Agent::new("ike")
-        .set_costume(marked_costumes())
+    Agent::new("hilda")
         .game_acmd("game_attackairhi", ike_game_attackairhi, Default)
         .effect_acmd("effect_attackairhi", ike_effect_attackairhi, Default)
         .sound_acmd("sound_attackairhi", ike_sound_attackairhi, Default)

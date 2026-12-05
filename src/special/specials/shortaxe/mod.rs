@@ -266,7 +266,7 @@ unsafe extern "C" fn ike_shortaxe_effect_fly(agent: &mut L2CAgentBase) {
 }
 
 pub fn install() {
-    Agent::new("ike_shortaxe")
+    Agent::new("hilda_shortaxe")
         .status(Pre, SHORTAXE_STATUS_KIND_HELD, ike_shortaxe_held_pre)
         .status(Main, SHORTAXE_STATUS_KIND_HELD, ike_shortaxe_held_main)
         .status(End, SHORTAXE_STATUS_KIND_HELD, ike_shortaxe_held_end)

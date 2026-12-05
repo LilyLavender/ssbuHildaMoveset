@@ -319,8 +319,7 @@ unsafe extern "C" fn ike_expression_specialairlw(agent: &mut L2CAgentBase) {
 }
 
 pub fn install() {
-    Agent::new("ike")
-        .set_costume(marked_costumes())
+    Agent::new("hilda")
         .status(Pre, *FIGHTER_STATUS_KIND_SPECIAL_LW, ike_speciallw_pre)
         .status(Exit, *FIGHTER_STATUS_KIND_SPECIAL_LW, ike_speciallw_exit)
         .status(Exec, *FIGHTER_STATUS_KIND_SPECIAL_LW, ike_speciallw_exec)

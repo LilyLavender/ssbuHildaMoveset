@@ -1,12 +1,28 @@
 use super::*;
+use dionysus_api::v2::{hook, slot};
+
+const IKE_ON_ATTACK_OFFSET: u64 = 0xaf9350;
 
 // call_critical when ATTACK4_CRIT_ZOOM is on
-#[skyline::hook(offset = 0xaf9350)]
-unsafe fn ike_on_attack(vtable: u64, fighter: *mut smash::app::Fighter, log: u64) -> u64 {
+unsafe fn crit_zoom(fighter: *mut smash::app::Fighter, log: u64) {
     let boma = (*fighter).battle_object.module_accessor;
-    if is_hilda(boma) && WorkModule::is_flag(boma, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_ATTACK4_CRIT_ZOOM) {
+    if WorkModule::is_flag(boma, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_ATTACK4_CRIT_ZOOM) {
         WorkModule::off_flag(boma, FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_ATTACK4_CRIT_ZOOM);
         call_critical(boma, log, *FIGHTER_KIND_IKE, hash40("param_special_n"), 1, 0, 0, 0, 0);
+    }
+}
+
+#[hook(slot = slot::fighter::ON_ATTACK)]
+unsafe fn hilda_on_attack(class: u64, fighter: *mut smash::app::Fighter, log: u64) -> u64 {
+    crit_zoom(fighter, log);
+    call_original!(class, fighter, log)
+}
+
+// Fallback
+#[skyline::hook(offset = 0xaf9350)]
+unsafe fn ike_on_attack(vtable: u64, fighter: *mut smash::app::Fighter, log: u64) -> u64 {
+    if HILDA.is(fighter) {
+        crit_zoom(fighter, log);
     }
     call_original!(vtable, fighter, log)
 }
@@ -25,5 +41,11 @@ fn call_critical(
 ) -> u64;
 
 pub fn install() {
-    skyline::install_hooks!(ike_on_attack);
+    let entry = HILDA.vtable_entry(slot::fighter::ON_ATTACK);
+    if entry == Some(IKE_ON_ATTACK_OFFSET) {
+        dionysus_api::install_hooks!(hilda_on_attack);
+    } else {
+        println!("[hilda_moveset] slot ON_ATTACK is {:?}, not {:#x}; hooking the shared function instead", entry, IKE_ON_ATTACK_OFFSET);
+        skyline::install_hooks!(ike_on_attack);
+    }
 }

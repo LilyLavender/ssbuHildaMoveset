@@ -313,8 +313,7 @@ unsafe extern "C" fn ike_expression_finalstarthit(agent: &mut L2CAgentBase) {
 }
 
 pub fn install() {
-    Agent::new("ike")
-        .set_costume(marked_costumes())
+    Agent::new("hilda")
         .status(CheckAttack, *FIGHTER_STATUS_KIND_FINAL, ike_final_check_attack)
         .status(Main, *FIGHTER_IKE_STATUS_KIND_FINAL_HIT, ike_finalhit_main)
         .status(End, *FIGHTER_IKE_STATUS_KIND_FINAL_HIT, ike_finalhit_end)

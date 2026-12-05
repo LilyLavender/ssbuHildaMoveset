@@ -312,8 +312,7 @@ unsafe extern "C" fn ike_effect_attackdash(agent: &mut L2CAgentBase) {
 }
 
 pub fn install() {
-    Agent::new("ike")
-        .set_costume(marked_costumes())
+    Agent::new("hilda")
         // Jabs
         .game_acmd("game_attack11", ike_game_attack11, Default)
         .effect_acmd("effect_attack11", ike_effect_attack11, Default)

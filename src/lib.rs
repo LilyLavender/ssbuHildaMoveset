@@ -21,10 +21,13 @@ use {
     smashline::{*, Priority::*}
 };
 use table_const::*;
+use dionysus_api::v2::{fighter, Manifest};
 pub use variables::*;
 
-pub static mut FIGHTER_IKE_GENERATE_ARTICLE_SHORTAXE : i32 = -1;
-pub static mut WEAPON_KIND_IKE_SHORTAXE : i32 = -1;
+fighter!(HILDA, "hilda");
+pub const COSTUMES: u8 = 8;
+
+pub fn shortaxe_article_id() -> Option<i32> { HILDA.article("shortaxe").index() }
 pub const FIGHTER_IKE_INSTANCE_WORK_ID_FLAG_SUMMON_SHORTAXE : i32 = 0x200000E3;
 pub const FIGHTER_IKE_INSTANCE_WORK_ID_INT_SMASH_CHARGE_FRAME : i32 = 0x100000C1;
 pub const FIGHTER_IKE_INSTANCE_WORK_ID_FLOAT_ATTACK4_ARMOR_DAMAGE_START : i32 = 0x4C;
@@ -42,8 +45,6 @@ pub const FIGHTER_IKE_INSTANCE_WORK_ID_INT_SHORTAXE_ID : i32 = 0x100000C0;
 pub const WEAPON_IKE_SHORTAXE_INSTANCE_WORK_ID_FLAG_PLANTED : i32 = 0x20000008;
 pub const WEAPON_IKE_SHORTAXE_INSTANCE_WORK_ID_FLOAT_GRAVITY : i32 = 0x3;
 
-pub static mut MARKED_COLORS: [bool; 256] = [false; 256];
-
 pub fn check_deps() -> bool {
     let mut passed = true;
 
@@ -53,6 +54,7 @@ pub fn check_deps() -> bool {
         "rom:/skyline/plugins/libarcropolis.nro",
         "rom:/skyline/plugins/libnro_hook.nro",
         "rom:/skyline/plugins/libsmashline_plugin.nro",
+        "rom:/skyline/plugins/libssbu_dionysus.nro",
     ] {
         if !std::path::Path::new(dep).is_file() {
             println!("{} not found! This installation is incomplete. Please download all dependencies listed in the README file.", dep);
@@ -63,70 +65,50 @@ pub fn check_deps() -> bool {
     passed
 }
 
-extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
-    const FIGHTER_NAME: &str = "ike";
-    const MARKER_FILE: &str = "hilda.marker";
-    let mut lowest_color: i32 = -1;
-    let mut marked_slots: Vec<i32> = vec![];
-    for x in 0..256 {
-        if let Ok(_) = std::fs::read(format!(
-            "mods:/fighter/{}/model/body/c{:02}/{}",
-            FIGHTER_NAME, x, MARKER_FILE
-        )) {
-            unsafe {
-                marked_slots.push(x as _);
-                MARKED_COLORS[x as usize] = true;
-                if lowest_color == -1 {
-                    lowest_color = x as _ ;
-                }
-            }
-        }
-    }
-
-    param_config::disable_kirby_copy(*FIGHTER_KIND_IKE, marked_slots.clone());
-    param_config::disable_villager_pocket(*FIGHTER_KIND_IKE, marked_slots.clone(), unsafe { WEAPON_KIND_IKE_SHORTAXE });
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_accel_mul"), 0, PARAM_WALK_ACCEL_MUL));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_accel_add"), 0, PARAM_WALK_ACCEL_ADD));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("walk_speed_max"), 0, PARAM_WALK_SPEED_MAX));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("ground_brake"), 0, PARAM_GROUND_BRAKE));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("run_accel_mul"), 0, PARAM_RUN_ACCEL_MUL));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("run_accel_add"), 0, PARAM_RUN_ACCEL_ADD));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("run_speed_max"), 0, PARAM_RUN_SPEED_MAX));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("dash_speed"), 0, PARAM_DASH_SPEED));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_initial_y"), 0, PARAM_JUMP_INITIAL_Y));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_y"), 0, PARAM_JUMP_Y));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("mini_jump_y"), 0, PARAM_MINI_JUMP_Y));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_aerial_y"), 0, PARAM_JUMP_AERIAL_Y));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_speed_x_mul"), 0, PARAM_JUMP_SPEED_X_MUL));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("jump_speed_x_max"), 0, PARAM_JUMP_SPEED_X_MAX));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_n"), 0, PARAM_LANDING_ATTACK_AIR_FRAME_N));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_f"), 0, PARAM_LANDING_ATTACK_AIR_FRAME_F));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_b"), 0, PARAM_LANDING_ATTACK_AIR_FRAME_B));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_hi"), 0, PARAM_LANDING_ATTACK_AIR_FRAME_HI));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("landing_attack_air_frame_lw"), 0, PARAM_LANDING_ATTACK_AIR_FRAME_LW));
-    param_config::update_float_2(*FIGHTER_KIND_IKE, marked_slots.clone(), (hash40("weight"), 0, PARAM_WEIGHT));
-
-    if lowest_color == -1 {
+extern "C" fn mods_mounted() {
+    let Some(kind) = HILDA.kind().get() else {
         return;
-    }
-
-    let color_num = {
-        unsafe {
-            let mut index = lowest_color;
-            while index < 256 && MARKED_COLORS[index as usize] {
-                index += 1;
-            }
-            index - lowest_color
-        }
     };
+
+    param_config::disable_kirby_copy(kind, vec![-1]);
+    if let Some(shortaxe) = HILDA.article("shortaxe").weapon_kind() {
+        param_config::disable_villager_pocket(kind, vec![-1], shortaxe);
+    }
+    for (name, value) in [
+        ("walk_accel_mul", PARAM_WALK_ACCEL_MUL),
+        ("walk_accel_add", PARAM_WALK_ACCEL_ADD),
+        ("walk_speed_max", PARAM_WALK_SPEED_MAX),
+        ("ground_brake", PARAM_GROUND_BRAKE),
+        ("run_accel_mul", PARAM_RUN_ACCEL_MUL),
+        ("run_accel_add", PARAM_RUN_ACCEL_ADD),
+        ("run_speed_max", PARAM_RUN_SPEED_MAX),
+        ("dash_speed", PARAM_DASH_SPEED),
+        ("jump_initial_y", PARAM_JUMP_INITIAL_Y),
+        ("jump_y", PARAM_JUMP_Y),
+        ("mini_jump_y", PARAM_MINI_JUMP_Y),
+        ("jump_aerial_y", PARAM_JUMP_AERIAL_Y),
+        ("jump_speed_x_mul", PARAM_JUMP_SPEED_X_MUL),
+        ("jump_speed_x_max", PARAM_JUMP_SPEED_X_MAX),
+        ("landing_attack_air_frame_n", PARAM_LANDING_ATTACK_AIR_FRAME_N),
+        ("landing_attack_air_frame_f", PARAM_LANDING_ATTACK_AIR_FRAME_F),
+        ("landing_attack_air_frame_b", PARAM_LANDING_ATTACK_AIR_FRAME_B),
+        ("landing_attack_air_frame_hi", PARAM_LANDING_ATTACK_AIR_FRAME_HI),
+        ("landing_attack_air_frame_lw", PARAM_LANDING_ATTACK_AIR_FRAME_LW),
+        ("weight", PARAM_WEIGHT),
+    ] {
+        if !HILDA.param(name).set(value as f64) {
+            println!("[hilda_moveset] param {} refused", name);
+        }
+    }
 
     if !the_csk_collection_api::add_narration_characall_entry("vc_narration_characall_hilda") {
         println!("[hilda_moveset] Failed to register vc_narration_characall_hilda!");
     }
     the_csk_collection_api::add_chara_db_entry_info(the_csk_collection_api::CharacterDatabaseEntry {
         ui_chara_id: smash::hash40("ui_chara_hilda"), 
-        fighter_kind: the_csk_collection_api::Hash40Type::Overwrite(0x10F405480F /* fighter_kind_ike */), 
-        fighter_kind_corps: the_csk_collection_api::Hash40Type::Overwrite(0x10F405480F /* fighter_kind_ike */), 
+        clone_from_ui_chara_id: Some(0xC629A3E1A /* ui_chara_ike */),
+        fighter_kind: the_csk_collection_api::Hash40Type::Overwrite(smash::hash40("fighter_kind_hilda")), 
+        fighter_kind_corps: the_csk_collection_api::Hash40Type::Overwrite(smash::hash40("fighter_kind_hilda")), 
         ui_series_id: the_csk_collection_api::Hash40Type::Overwrite(0x14B618467B /* ui_series_fireemblem */), 
         fighter_type: the_csk_collection_api::Hash40Type::Overwrite(0x1353795179 /* fighter_type_normal */), 
         alt_chara_id: the_csk_collection_api::Hash40Type::Overwrite(0x0), 
@@ -158,7 +140,7 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
         result_pf0: the_csk_collection_api::BoolType::Overwrite(true), 
         result_pf1: the_csk_collection_api::BoolType::Overwrite(true), 
         result_pf2: the_csk_collection_api::BoolType::Overwrite(true), 
-        color_num: the_csk_collection_api::UnsignedByteType::Overwrite(color_num as u8), 
+        color_num: the_csk_collection_api::UnsignedByteType::Overwrite(COSTUMES), 
         extra_hash_maps: the_csk_collection_api::Hash40Map::Overwrite(std::collections::HashMap::from([
                 (0x1337FC912E /* characall_label_c00 */, the_csk_collection_api::Hash40Type::Overwrite(smash::hash40("vc_narration_characall_hilda"))), 
                 (0x1340FBA1B8 /* characall_label_c01 */, the_csk_collection_api::Hash40Type::Overwrite(0x0)), 
@@ -203,7 +185,7 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
                 (0x9AA4B79BD /* c05_group */, the_csk_collection_api::UnsignedByteType::Overwrite(0)), 
                 (0x99BA36320 /* c06_group */, the_csk_collection_api::UnsignedByteType::Overwrite(0)), 
                 (0x93DD46894 /* c07_group */, the_csk_collection_api::UnsignedByteType::Overwrite(0)), 
-                (0x11895f00fc /* color_start_index */, the_csk_collection_api::UnsignedByteType::Overwrite(lowest_color as _)),
+                (0x11895f00fc /* color_start_index */, the_csk_collection_api::UnsignedByteType::Overwrite(0)),
         ])), 
         ..std::default::Default::default()
     });
@@ -320,21 +302,6 @@ extern "C" fn mods_mounted(_ev: arcropolis_api::Event) {
     finalsmash::install();
 }
 
-pub unsafe fn is_hilda(boma: *mut BattleObjectModuleAccessor) -> bool {
-    let color = WorkModule::get_int(boma, *FIGHTER_INSTANCE_WORK_ID_INT_COLOR);
-    crate::MARKED_COLORS[color as usize]
-}
-
-pub fn marked_costumes() -> Vec<usize> {
-    let mut slots = Vec::new();
-    for i in 0..256 {
-        if unsafe { MARKED_COLORS[i] } {
-            slots.push(i);
-        }
-    }
-    slots
-}
-
 mod aerials;
 mod grounded;
 mod smashes;
@@ -351,22 +318,21 @@ pub fn main() {
         return;
     }
 
-    unsafe {
-        extern "C" {
-            fn arcrop_register_event_callback(
-                ty: arcropolis_api::Event,
-                callback: arcropolis_api::EventCallbackFn,
-            );
-        }
-
-        arcrop_register_event_callback(arcropolis_api::Event::ModFilesystemMounted, mods_mounted);
+    let manifest = Manifest::new("hilda", "ike")
+        .costumes(COSTUMES as u32)
+        .own_css()
+        .staffroll()
+        .article("shortaxe", "koopajr/cannonball")
+        .article_original_code("shortaxe", false);
+    if let Err(error) = HILDA.register(manifest) {
+        println!("[hilda_moveset] Dionysus registration refused: {:?}", error);
+        return;
     }
 
     hooks::install();
 
-    unsafe {
-        let shortaxe = smashline::clone_weapon("ike", "shortaxe", *WEAPON_KIND_KOOPAJR_CANNONBALL, false);
-        FIGHTER_IKE_GENERATE_ARTICLE_SHORTAXE = shortaxe.generate_id;
-        WEAPON_KIND_IKE_SHORTAXE = shortaxe.weapon_id;
+    if let Err(error) = dionysus_api::v2::on_mods_mounted(mods_mounted) {
+        println!("[hilda_moveset] mount event unavailable ({:?}), installing now", error);
+        mods_mounted();
     }
 }

@@ -426,8 +426,7 @@ unsafe extern "C" fn ike_sound_specialhi2(agent: &mut L2CAgentBase) {
 }
 
 pub fn install() {
-    Agent::new("ike")
-        .set_costume(marked_costumes())
+    Agent::new("hilda")
         // Charge
         .status(Pre, *FIGHTER_STATUS_KIND_SPECIAL_HI, ike_specialhi_pre)
         .status(Main, *FIGHTER_STATUS_KIND_SPECIAL_HI, ike_specialhi_main)
