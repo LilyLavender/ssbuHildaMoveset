@@ -86,18 +86,9 @@ unsafe extern "C" fn ike_frame(fighter: &mut L2CFighterCommon) {
     }
 }
 
-// Tilt model to avoid jittering
-unsafe extern "C" fn ike_tilt(fighter: &mut L2CFighterCommon) {
-    if special::specialhi::ike_lightning_is_rushing(fighter) {
-        special::specialhi::ike_lightning_apply_tilt(fighter.module_accessor);
-    }
-}
-
 pub fn install() {
     Agent::new("ike")
         .set_costume(marked_costumes())
         .on_line(Main, ike_frame)
-        .on_line(Exec, ike_tilt)
-        .on_line(ExecStop, ike_tilt)
         .install();
 }

@@ -351,6 +351,20 @@ unsafe extern "C" fn ike_specialhi2_end(fighter: &mut L2CFighterCommon) -> L2CVa
     0.into()
 }
 
+unsafe extern "C" fn ike_specialhi2_exec(fighter: &mut L2CFighterCommon) -> L2CValue {
+    if ike_lightning_is_rushing(fighter) {
+        ike_lightning_apply_tilt(fighter.module_accessor);
+    }
+    smashline::original_status(Exec, fighter, *FIGHTER_IKE_STATUS_KIND_SPECIAL_HI_2)(fighter)
+}
+
+unsafe extern "C" fn ike_specialhi2_exec_stop(fighter: &mut L2CFighterCommon) -> L2CValue {
+    if ike_lightning_is_rushing(fighter) {
+        ike_lightning_apply_tilt(fighter.module_accessor);
+    }
+    0.into()
+}
+
 // Ensure other specialhi statuses trans to special fall if they're reached
 unsafe extern "C" fn ike_specialhi_leftover_main(fighter: &mut L2CFighterCommon) -> L2CValue {
     fighter.change_status(FIGHTER_STATUS_KIND_FALL_SPECIAL.into(), false.into());
@@ -430,6 +444,8 @@ pub fn install() {
         .status(Pre, *FIGHTER_IKE_STATUS_KIND_SPECIAL_HI_2, ike_specialhi2_pre)
         .status(Main, *FIGHTER_IKE_STATUS_KIND_SPECIAL_HI_2, ike_specialhi2_main)
         .status(End, *FIGHTER_IKE_STATUS_KIND_SPECIAL_HI_2, ike_specialhi2_end)
+        .status(Exec, *FIGHTER_IKE_STATUS_KIND_SPECIAL_HI_2, ike_specialhi2_exec)
+        .status(ExecStop, *FIGHTER_IKE_STATUS_KIND_SPECIAL_HI_2, ike_specialhi2_exec_stop)
         .game_acmd("game_specialhi2", ike_game_specialhi2, Default)
         .game_acmd("game_specialairhi2", ike_game_specialhi2, Default)
         .effect_acmd("effect_specialhi2", ike_effect_specialhi2, Default)
