@@ -153,6 +153,7 @@ unsafe extern "C" fn ike_shortaxe_fly_main(weapon: &mut L2CWeaponCommon) -> L2CV
     WorkModule::set_int(weapon.module_accessor, SHORTAXE_LIFE, *WEAPON_INSTANCE_WORK_ID_INT_INIT_LIFE);
     // Leave from hand
     let owner_boma = ike_shortaxe_owner_boma(weapon);
+    PostureModule::set_lr(weapon.module_accessor, PostureModule::lr(owner_boma));
     let mut pos = ike_shortaxe_hand_pos(owner_boma);
     pos.y += SHORTAXE_THROW_OFFSET_Y;
     pos.z = 0.0;

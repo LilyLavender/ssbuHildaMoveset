@@ -1,6 +1,6 @@
 [package]
 name = "hilda_moveset"
-version = "4.1.0"
+version = "4.1.1"
 authors = ["LilyLambda"]
 edition = "2018"
 
