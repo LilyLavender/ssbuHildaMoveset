@@ -2,9 +2,6 @@ use super::*;
 
 // STATUS
 unsafe extern "C" fn ike_speciallw_pre(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Pre, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
-    }
     StatusModule::init_settings(
         fighter.module_accessor, 
         smash::app::SituationKind(*SITUATION_KIND_NONE), 
@@ -32,45 +29,27 @@ unsafe extern "C" fn ike_speciallw_pre(fighter: &mut L2CFighterCommon) -> L2CVal
     return 0.into();
 }
 
-unsafe extern "C" fn ike_speciallw_exit(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Exit, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
-    }
+unsafe extern "C" fn ike_speciallw_exit(_fighter: &mut L2CFighterCommon) -> L2CValue {
     return 0.into();
 }
 
 unsafe extern "C" fn ike_speciallw_exec(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Exec, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
-    }
     let situation_kind = StatusModule::situation_kind(fighter.module_accessor);
     if situation_kind == *SITUATION_KIND_AIR {
         KineticModule::enable_energy(fighter.module_accessor, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY);
         let air_accel_y = WorkModule::get_param_float(fighter.module_accessor, hash40("air_accel_y"), 0) * -1.0;
         let air_speed_y_stable = WorkModule::get_param_float(fighter.module_accessor, hash40("air_speed_y_stable"), 0);
-        fighter.clear_lua_stack();
-        fighter.push_lua_stack(&mut L2CValue::new_int(*FIGHTER_KINETIC_ENERGY_ID_GRAVITY as u64));
-        fighter.push_lua_stack(&mut L2CValue::new_num(air_accel_y));
-        sv_kinetic_energy::set_accel(fighter.lua_state_agent);
-        fighter.clear_lua_stack();
-        fighter.push_lua_stack(&mut L2CValue::new_int(*FIGHTER_KINETIC_ENERGY_ID_GRAVITY as u64));
-        fighter.push_lua_stack(&mut L2CValue::new_num(air_speed_y_stable));
-        sv_kinetic_energy::set_limit_speed(fighter.lua_state_agent);
+        sv_kinetic_energy!(set_accel, fighter, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY, air_accel_y);
+        sv_kinetic_energy!(set_limit_speed, fighter, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY, air_speed_y_stable);
     }
     return 0.into();
 }
 
-unsafe extern "C" fn ike_speciallw_init(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Init, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
-    }
+unsafe extern "C" fn ike_speciallw_init(_fighter: &mut L2CFighterCommon) -> L2CValue {
     return 0.into();
 }
 
 unsafe extern "C" fn ike_speciallw_main(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
-    }
     PostureModule::set_stick_lr(fighter.module_accessor, 0.0);
     PostureModule::update_rot_y_lr(fighter.module_accessor);
     fighter.sub_shift_status_main(L2CValue::Ptr(ike_speciallw_main_loop as *const () as _))
@@ -84,7 +63,7 @@ unsafe extern "C" fn ike_speciallw_main_loop(fighter: &mut L2CFighterCommon) -> 
 
     let is_end = MotionModule::is_end(fighter.module_accessor);
     if is_end {
-        if fighter.global_table[0x16] == *SITUATION_KIND_GROUND {
+        if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_GROUND {
             fighter.change_status(FIGHTER_STATUS_KIND_WAIT.into(), false.into());
         } else {
             fighter.change_status(FIGHTER_STATUS_KIND_FALL.into(), false.into());
@@ -92,12 +71,12 @@ unsafe extern "C" fn ike_speciallw_main_loop(fighter: &mut L2CFighterCommon) -> 
     }
     
     let is_changing = StatusModule::is_changing(fighter.module_accessor);
-    if is_changing || fighter.global_table[0x17].get_i32() != fighter.global_table[0x16].get_i32() {
-        if fighter.global_table[0x16] == *SITUATION_KIND_GROUND {
+    if is_changing || fighter.global_table[PREV_SITUATION_KIND].get_i32() != fighter.global_table[SITUATION_KIND].get_i32() {
+        if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_GROUND {
             KineticModule::change_kinetic(fighter.module_accessor, *FIGHTER_KINETIC_TYPE_GROUND_STOP);
             GroundModule::correct(fighter.module_accessor, smash::app::GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND_CLIFF_STOP_ATTACK));
             fighter.sub_fighter_cliff_check(GROUND_CLIFF_CHECK_KIND_NONE.into());
-            let status_frame = fighter.global_table[0xe].get_f32();
+            let status_frame = fighter.global_table[STATUS_FRAME].get_f32();
             if status_frame == 0.0 {
                 MotionModule::change_motion(fighter.module_accessor, Hash40::new("special_lw"), 0.0, 1.0, false, 0.0, false, false);
             } else {
@@ -106,7 +85,7 @@ unsafe extern "C" fn ike_speciallw_main_loop(fighter: &mut L2CFighterCommon) -> 
         } else {
             GroundModule::correct(fighter.module_accessor, smash::app::GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));
             fighter.sub_fighter_cliff_check(GROUND_CLIFF_CHECK_KIND_ON_DROP_BOTH_SIDES.into());
-            let status_frame = fighter.global_table[0xe].get_f32();
+            let status_frame = fighter.global_table[STATUS_FRAME].get_f32();
             if status_frame == 0.0 {
                 MotionModule::change_motion(fighter.module_accessor, Hash40::new("special_air_lw"), 0.0, 1.0, false, 0.0, false, false);
             } else {
@@ -122,17 +101,14 @@ unsafe extern "C" fn ike_speciallw_main_loop(fighter: &mut L2CFighterCommon) -> 
     return 0.into();
 }
 
-unsafe extern "C" fn ike_speciallw_end(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(End, fighter, *FIGHTER_STATUS_KIND_SPECIAL_LW)(fighter);
-    }
+unsafe extern "C" fn ike_speciallw_end(_fighter: &mut L2CFighterCommon) -> L2CValue {
     return 0.into();
 }
 
 // ACMD
 unsafe extern "C" fn ike_game_speciallw(agent: &mut L2CAgentBase) {
     macros::FT_MOTION_RATE(agent, 1.7);
-	frame(agent.lua_state_agent, 30.0);
+    frame(agent.lua_state_agent, 30.0);
     macros::FT_MOTION_RATE(agent, 1.2);
     frame(agent.lua_state_agent, 33.0);
     if macros::is_excute(agent) {
@@ -167,7 +143,7 @@ unsafe extern "C" fn ike_game_speciallw(agent: &mut L2CAgentBase) {
 
 unsafe extern "C" fn ike_game_specialairlw(agent: &mut L2CAgentBase) {
     macros::FT_MOTION_RATE(agent, 1.7);
-	frame(agent.lua_state_agent, 30.0);
+    frame(agent.lua_state_agent, 30.0);
     macros::FT_MOTION_RATE(agent, 1.2);
     frame(agent.lua_state_agent, 33.0);
     if macros::is_excute(agent) {
@@ -196,12 +172,12 @@ unsafe extern "C" fn ike_game_specialairlw(agent: &mut L2CAgentBase) {
 unsafe extern "C" fn ike_effect_speciallw(agent: &mut L2CAgentBase) {
     if macros::is_excute(agent) {
         macros::LANDING_EFFECT(agent, Hash40::new("null"), Hash40::new("top"), -5, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, false);
-        macros::EFFECT_FOLLOW(agent, Hash40::new("brave_devil_sword"), Hash40::new("sword"), 0, 0, 0, 0, 0, -90, 1, true);
+        macros::EFFECT_FOLLOW(agent, Hash40::new("ike_devil_sword"), Hash40::new("sword"), 0, 0, 0, 0, 0, 0, 1, true);
     }
     frame(agent.lua_state_agent, 32.0);
     if macros::is_excute(agent) {
         macros::LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, false);
-        macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_ike_sword6"), Hash40::new("tex_ike_sword2"), 7, Hash40::new("sword"), 0.0, 0.1, 0.0, Hash40::new("sword"), -0.0, 15.0, 0.0, true, Hash40::new("ike_sword"), Hash40::new("sword"), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0 as u64, *EFFECT_AXIS_X, 0.0 as u64, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2);
+        macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_ike_sword6"), Hash40::new("tex_ike_sword2"), 7, Hash40::new("sword"), 0.0, 0.1, 0.0, Hash40::new("sword"), -0.0, 15.0, 0.0, true, Hash40::new("null"), Hash40::new("sword"), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0 as u64, *EFFECT_AXIS_X, 0.0 as u64, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2);
     }
     frame(agent.lua_state_agent, 38.0);
     if macros::is_excute(agent) {
@@ -214,7 +190,7 @@ unsafe extern "C" fn ike_effect_speciallw(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 38.0);
     if macros::is_excute(agent) {
         macros::LANDING_EFFECT(agent, Hash40::new("sys_landing_smoke"), Hash40::new("top"), 1.2, 0, 12, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
-        macros::LANDING_EFFECT(agent, Hash40::new("brave_devil_ground"), Hash40::new("top"), 1.2, 0, 12, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
+        macros::LANDING_EFFECT(agent, Hash40::new("ike_devil_ground"), Hash40::new("top"), 1.2, 0, 12, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, true);
         macros::QUAKE(agent, *CAMERA_QUAKE_KIND_S);
     }
     frame(agent.lua_state_agent, 42.0);
@@ -223,17 +199,17 @@ unsafe extern "C" fn ike_effect_speciallw(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 77.0);
     if macros::is_excute(agent) {
-        macros::EFFECT_OFF_KIND(agent, Hash40::new("brave_devil_sword"), false, true);
+        macros::EFFECT_OFF_KIND(agent, Hash40::new("ike_devil_sword"), false, true);
     }
 }
 
 unsafe extern "C" fn ike_effect_specialairlw(agent: &mut L2CAgentBase) {
     if macros::is_excute(agent) {
-        macros::EFFECT_FOLLOW(agent, Hash40::new("brave_devil_sword"), Hash40::new("sword"), 0, 0, 0, 0, 0, -90, 1, true);
+        macros::EFFECT_FOLLOW(agent, Hash40::new("ike_devil_sword"), Hash40::new("sword"), 0, 0, 0, 0, 0, 0, 1, true);
     }
     frame(agent.lua_state_agent, 32.0);
     if macros::is_excute(agent) {
-        macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_ike_sword6"), Hash40::new("tex_ike_sword2"), 7, Hash40::new("sword"), 0.0, 0.1, 0.0, Hash40::new("sword"), -0.0, 15.0, 0.0, true, Hash40::new("ike_sword"), Hash40::new("sword"), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0 as u64, *EFFECT_AXIS_X, 0.0 as u64, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2);
+        macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_ike_sword6"), Hash40::new("tex_ike_sword2"), 7, Hash40::new("sword"), 0.0, 0.1, 0.0, Hash40::new("sword"), -0.0, 15.0, 0.0, true, Hash40::new("null"), Hash40::new("sword"), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0 as u64, *EFFECT_AXIS_X, 0.0 as u64, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2);
     }
     frame(agent.lua_state_agent, 42.0);
     if macros::is_excute(agent) {
@@ -241,11 +217,43 @@ unsafe extern "C" fn ike_effect_specialairlw(agent: &mut L2CAgentBase) {
     }
     frame(agent.lua_state_agent, 77.0);
     if macros::is_excute(agent) {
-        macros::EFFECT_OFF_KIND(agent, Hash40::new("brave_devil_sword"), false, true);
+        macros::EFFECT_OFF_KIND(agent, Hash40::new("ike_devil_sword"), false, true);
     }
 }
 
 unsafe extern "C" fn ike_sound_speciallw(agent: &mut L2CAgentBase) {
+    frame(agent.lua_state_agent, 1.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("se_brave_special_l21"));
+    }
+    frame(agent.lua_state_agent, 10.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("vc_ike_attack07"));
+    }
+    frame(agent.lua_state_agent, 33.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("se_brave_special_l21_02"));
+    }
+    frame(agent.lua_state_agent, 37.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("se_ike_special_n07"));
+    }
+    frame(agent.lua_state_agent, 41.0);
+    if macros::is_excute(agent) {
+        macros::STOP_SE(agent, Hash40::new("se_brave_special_l21_02"));
+        macros::PLAY_SE(agent, Hash40::new("se_brave_special_l21_04"));
+    }
+    frame(agent.lua_state_agent, 42.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("se_ike_special_n08"));
+    }
+    frame(agent.lua_state_agent, 82.0);
+    if macros::is_excute(agent) {
+        macros::PLAY_SE(agent, Hash40::new("se_brave_special_l21_03"));
+    }
+}
+
+unsafe extern "C" fn ike_sound_specialairlw(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 1.0);
     if macros::is_excute(agent) {
         macros::PLAY_SE(agent, Hash40::new("se_brave_special_l21"));
@@ -312,19 +320,20 @@ unsafe extern "C" fn ike_expression_specialairlw(agent: &mut L2CAgentBase) {
 
 pub fn install() {
     Agent::new("ike")
+        .set_costume(marked_costumes())
         .status(Pre, *FIGHTER_STATUS_KIND_SPECIAL_LW, ike_speciallw_pre)
         .status(Exit, *FIGHTER_STATUS_KIND_SPECIAL_LW, ike_speciallw_exit)
         .status(Exec, *FIGHTER_STATUS_KIND_SPECIAL_LW, ike_speciallw_exec)
         .status(Init, *FIGHTER_STATUS_KIND_SPECIAL_LW, ike_speciallw_init)
         .status(Main, *FIGHTER_STATUS_KIND_SPECIAL_LW, ike_speciallw_main)
         .status(End, *FIGHTER_STATUS_KIND_SPECIAL_LW, ike_speciallw_end)
-        .game_acmd("game_speciallw_hilda", ike_game_speciallw, Default)
-        .game_acmd("game_specialairlw_hilda", ike_game_specialairlw, Default)
-        .effect_acmd("effect_speciallw_hilda", ike_effect_speciallw, Default)
-        .effect_acmd("effect_specialairlw_hilda", ike_effect_specialairlw, Default)
-        .sound_acmd("sound_speciallw_hilda", ike_sound_speciallw, Default)
-        .sound_acmd("sound_specialairlw_hilda", ike_sound_speciallw, Default)
-        .expression_acmd("expression_speciallw_hilda", ike_expression_speciallw, Default)
-        .expression_acmd("expression_specialairlw_hilda", ike_expression_specialairlw, Default)
+        .game_acmd("game_speciallw", ike_game_speciallw, Default)
+        .game_acmd("game_specialairlw", ike_game_specialairlw, Default)
+        .effect_acmd("effect_speciallw", ike_effect_speciallw, Default)
+        .effect_acmd("effect_specialairlw", ike_effect_specialairlw, Default)
+        .sound_acmd("sound_speciallw", ike_sound_speciallw, Default)
+        .sound_acmd("sound_specialairlw", ike_sound_specialairlw, Default)
+        .expression_acmd("expression_speciallw", ike_expression_speciallw, Default)
+        .expression_acmd("expression_specialairlw", ike_expression_specialairlw, Default)
         .install();
 }

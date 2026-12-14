@@ -2,9 +2,6 @@ use super::*;
 
 // STATUS
 unsafe extern "C" fn ike_specialn_pre(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Pre, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
-    }
     StatusModule::init_settings(
         fighter.module_accessor, 
         smash::app::SituationKind(*SITUATION_KIND_NONE), 
@@ -32,45 +29,27 @@ unsafe extern "C" fn ike_specialn_pre(fighter: &mut L2CFighterCommon) -> L2CValu
     return 0.into();
 }
 
-unsafe extern "C" fn ike_specialn_exit(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Exit, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
-    }
+unsafe extern "C" fn ike_specialn_exit(_fighter: &mut L2CFighterCommon) -> L2CValue {
     return 0.into();
 }
 
 unsafe extern "C" fn ike_specialn_exec(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Exec, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
-    }
     let situation_kind = StatusModule::situation_kind(fighter.module_accessor);
     if situation_kind == *SITUATION_KIND_AIR {
         KineticModule::enable_energy(fighter.module_accessor, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY);
         let air_accel_y = WorkModule::get_param_float(fighter.module_accessor, hash40("air_accel_y"), 0) * -1.0;
         let air_speed_y_stable = WorkModule::get_param_float(fighter.module_accessor, hash40("air_speed_y_stable"), 0);
-        fighter.clear_lua_stack();
-        fighter.push_lua_stack(&mut L2CValue::new_int(*FIGHTER_KINETIC_ENERGY_ID_GRAVITY as u64));
-        fighter.push_lua_stack(&mut L2CValue::new_num(air_accel_y));
-        sv_kinetic_energy::set_accel(fighter.lua_state_agent);
-        fighter.clear_lua_stack();
-        fighter.push_lua_stack(&mut L2CValue::new_int(*FIGHTER_KINETIC_ENERGY_ID_GRAVITY as u64));
-        fighter.push_lua_stack(&mut L2CValue::new_num(air_speed_y_stable));
-        sv_kinetic_energy::set_limit_speed(fighter.lua_state_agent);
+        sv_kinetic_energy!(set_accel, fighter, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY, air_accel_y);
+        sv_kinetic_energy!(set_limit_speed, fighter, *FIGHTER_KINETIC_ENERGY_ID_GRAVITY, air_speed_y_stable);
     }
     return 0.into();
 }
 
-unsafe extern "C" fn ike_specialn_init(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Init, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
-    }
+unsafe extern "C" fn ike_specialn_init(_fighter: &mut L2CFighterCommon) -> L2CValue {
     return 0.into();
 }
 
 unsafe extern "C" fn ike_specialn_main(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(Main, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
-    }
     PostureModule::set_stick_lr(fighter.module_accessor, 0.0);
     PostureModule::update_rot_y_lr(fighter.module_accessor);
     fighter.sub_shift_status_main(L2CValue::Ptr(ike_specialn_main_loop as *const () as _))
@@ -84,7 +63,7 @@ unsafe extern "C" fn ike_specialn_main_loop(fighter: &mut L2CFighterCommon) -> L
 
     let is_end = MotionModule::is_end(fighter.module_accessor);
     if is_end {
-        if fighter.global_table[0x16] == *SITUATION_KIND_GROUND {
+        if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_GROUND {
             fighter.change_status(FIGHTER_STATUS_KIND_WAIT.into(), false.into());
         } else {
             fighter.change_status(FIGHTER_STATUS_KIND_FALL.into(), false.into());
@@ -92,12 +71,12 @@ unsafe extern "C" fn ike_specialn_main_loop(fighter: &mut L2CFighterCommon) -> L
     }
     
     let is_changing = StatusModule::is_changing(fighter.module_accessor);
-    if is_changing || fighter.global_table[0x17].get_i32() != fighter.global_table[0x16].get_i32() {
-        if fighter.global_table[0x16] == *SITUATION_KIND_GROUND {
+    if is_changing || fighter.global_table[PREV_SITUATION_KIND].get_i32() != fighter.global_table[SITUATION_KIND].get_i32() {
+        if fighter.global_table[SITUATION_KIND] == *SITUATION_KIND_GROUND {
             KineticModule::change_kinetic(fighter.module_accessor, *FIGHTER_KINETIC_TYPE_GROUND_STOP);
             GroundModule::correct(fighter.module_accessor, smash::app::GroundCorrectKind(*GROUND_CORRECT_KIND_GROUND_CLIFF_STOP_ATTACK));
             fighter.sub_fighter_cliff_check(GROUND_CLIFF_CHECK_KIND_NONE.into());
-            let status_frame = fighter.global_table[0xe].get_f32();
+            let status_frame = fighter.global_table[STATUS_FRAME].get_f32();
             if status_frame == 0.0 {
                 MotionModule::change_motion(fighter.module_accessor, Hash40::new("special_n"), 0.0, 1.0, false, 0.0, false, false);
             } else {
@@ -106,7 +85,7 @@ unsafe extern "C" fn ike_specialn_main_loop(fighter: &mut L2CFighterCommon) -> L
         } else {
             GroundModule::correct(fighter.module_accessor, smash::app::GroundCorrectKind(*GROUND_CORRECT_KIND_AIR));
             fighter.sub_fighter_cliff_check(GROUND_CLIFF_CHECK_KIND_ON_DROP_BOTH_SIDES.into());
-            let status_frame = fighter.global_table[0xe].get_f32();
+            let status_frame = fighter.global_table[STATUS_FRAME].get_f32();
             if status_frame == 0.0 {
                 MotionModule::change_motion(fighter.module_accessor, Hash40::new("special_air_n"), 0.0, 1.0, false, 0.0, false, false);
             } else {
@@ -122,10 +101,7 @@ unsafe extern "C" fn ike_specialn_main_loop(fighter: &mut L2CFighterCommon) -> L
     return 0.into();
 }
 
-unsafe extern "C" fn ike_specialn_end(fighter: &mut L2CFighterCommon) -> L2CValue {
-    if !is_hilda(fighter.module_accessor) {
-        return smashline::original_status(End, fighter, *FIGHTER_STATUS_KIND_SPECIAL_N)(fighter);
-    }
+unsafe extern "C" fn ike_specialn_end(_fighter: &mut L2CFighterCommon) -> L2CValue {
     return 0.into();
 }
 
@@ -153,7 +129,7 @@ unsafe extern "C" fn ike_effect_specialn(agent: &mut L2CAgentBase) {
     frame(agent.lua_state_agent, 9.0);
     if macros::is_excute(agent) {
         macros::LANDING_EFFECT(agent, Hash40::new("sys_atk_smoke"), Hash40::new("top"), 2, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, false);
-        macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_ike_sword6"), Hash40::new("tex_ike_sword2"), 7, Hash40::new("sword"), 0.0, 0.1, 0.0, Hash40::new("sword"), -0.0, 15.0, 0.0, true, Hash40::new("ike_sword"), Hash40::new("sword"), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0 as u64, *EFFECT_AXIS_X, 0.0 as u64, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2);
+        macros::AFTER_IMAGE4_ON_arg29(agent, Hash40::new("tex_ike_sword6"), Hash40::new("tex_ike_sword2"), 7, Hash40::new("sword"), 0.0, 0.1, 0.0, Hash40::new("sword"), -0.0, 15.0, 0.0, true, Hash40::new("null"), Hash40::new("sword"), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0 as u64, *EFFECT_AXIS_X, 0.0 as u64, *TRAIL_BLEND_ALPHA, 101, *TRAIL_CULL_NONE, 1.4, 0.2);
     }
     frame(agent.lua_state_agent, 11.0);
     if macros::is_excute(agent) {
@@ -166,9 +142,12 @@ unsafe extern "C" fn ike_effect_specialn(agent: &mut L2CAgentBase) {
 }
 
 unsafe extern "C" fn ike_sound_specialn(agent: &mut L2CAgentBase) {
-    frame(agent.lua_state_agent, 11.0);
+    frame(agent.lua_state_agent, 6.0);
     if macros::is_excute(agent) {
         macros::PLAY_SEQUENCE(agent, Hash40::new("seq_ike_rnd_attack"));
+    }
+    frame(agent.lua_state_agent, 9.0);
+    if macros::is_excute(agent) {
         macros::PLAY_SE(agent, Hash40::new("se_ike_swing_l"));
         macros::PLAY_SE(agent, Hash40::new("se_common_swing_05"));
     }
@@ -191,19 +170,20 @@ unsafe extern "C" fn ike_expression_specialn(agent: &mut L2CAgentBase) {
 
 pub fn install() {
     Agent::new("ike")
+        .set_costume(marked_costumes())
         .status(Pre, *FIGHTER_STATUS_KIND_SPECIAL_N, ike_specialn_pre)
         .status(Exit, *FIGHTER_STATUS_KIND_SPECIAL_N, ike_specialn_exit)
         .status(Exec, *FIGHTER_STATUS_KIND_SPECIAL_N, ike_specialn_exec)
         .status(Init, *FIGHTER_STATUS_KIND_SPECIAL_N, ike_specialn_init)
         .status(Main, *FIGHTER_STATUS_KIND_SPECIAL_N, ike_specialn_main)
         .status(End, *FIGHTER_STATUS_KIND_SPECIAL_N, ike_specialn_end)
-        .game_acmd("game_specialn_hilda", ike_game_specialn, Default)
-        .game_acmd("game_specialairn_hilda", ike_game_specialn, Default)
-        .effect_acmd("effect_specialn_hilda", ike_effect_specialn, Default)
-        .effect_acmd("effect_specialairn_hilda", ike_effect_specialn, Default)
-        .sound_acmd("sound_specialn_hilda", ike_sound_specialn, Default)
-        .sound_acmd("sound_specialairn_hilda", ike_sound_specialn, Default)
-        .expression_acmd("expression_specialn_hilda", ike_expression_specialn, Default)
-        .expression_acmd("expression_specialairn_hilda", ike_expression_specialn, Default)
+        .game_acmd("game_specialn", ike_game_specialn, Default)
+        .game_acmd("game_specialairn", ike_game_specialn, Default)
+        .effect_acmd("effect_specialn", ike_effect_specialn, Default)
+        .effect_acmd("effect_specialairn", ike_effect_specialn, Default)
+        .sound_acmd("sound_specialn", ike_sound_specialn, Default)
+        .sound_acmd("sound_specialairn", ike_sound_specialn, Default)
+        .expression_acmd("expression_specialn", ike_expression_specialn, Default)
+        .expression_acmd("expression_specialairn", ike_expression_specialn, Default)
         .install();
 }
